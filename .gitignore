@@ -1,0 +1,23 @@
+# Byte-compiled / cached
+__pycache__/
+*.py[c]
+*.pyo
+.pytest_cache/
+
+# KDE/Dolphin directory metadata, not part of the dotfiles
+.directory
+
+# Local secrets and machine-specific overrides
+.env
+.env.*
+*.local
+
+# OS generated
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*~

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Name=glace-sddm
+Comment=Glace SDDM Theme
+Icon=glace
+X-Plasma-Api=declarativescript
+X-Plasma-MainScript=sddm/Main.qml
+
+[SddmGreeterTheme]
+Name=glace-sddm
+Description=A modern, glassmorphic personal SDDM theme with real-time wallpaper shader.
+Author=stezf
+Copyright=(c) 2026 Esteban David
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/stezf/glace-sddm
+Screenshot=https://raw.githubusercontent.com/stezf/glace-sddm/master/docs/screenshots/sddm1.png
+MainScript=sddm/Main.qml
+ConfigFile=theme.conf
+Theme-Id=glace-sddm

@@ -1,0 +1,9 @@
+module components
+ClockWidget 1.0 clock-widget.qml
+BackgroundShader 1.0 background.qml
+LoginPrompt 1.0 login-prompt.qml
+QuickDock 1.0 quick-dock.qml
+BatteryPill 1.0 Battery.qml
+KeyLangBtn 1.0 language-switch.qml
+GeneralBlur 1.0 blur.qml
+Slider 1.0 Slider.qml

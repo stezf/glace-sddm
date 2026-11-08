@@ -1,0 +1,10 @@
+[Unit]
+Description=Glace IPC Socket Listener
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 src/scripts/ipc/socket-listener.py
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

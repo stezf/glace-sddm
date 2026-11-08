@@ -1,0 +1,13 @@
+# Configuración de SDDM para el tema glace-sddm
+# Copia este archivo a /etc/sddm.conf (o crea /etc/sddm.conf.d/glace-sddm.conf)
+# y ajusta ThemeDir a la ruta donde copiaste el directorio src/ del tema.
+
+[Theme]
+# ThemeDir=/usr/share/sddm/themes
+# Current=glace-sddm
+
+# Ejemplo completo si copiaste src/ en /usr/share/sddm/themes/glace-sddm:
+# ThemeDir=/usr/share/sddm/themes
+# Current=glace-sddm
+
+// hecho
