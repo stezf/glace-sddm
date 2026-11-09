@@ -18,6 +18,20 @@ jobs:
         with:
           go-version: '1.24'
 
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Build backend IPC (Rust)
+        run: |
+          cd src/scripts/modules/ipc
+          cargo build --release
+
+      - name: Install backend IPC binary to /usr/bin
+        run: |
+          sudo install -m 0755 src/scripts/modules/ipc/target/release/glace-ipc /usr/bin/glace-ipc
+
       - name: Build portability check
         run: |
           cd src/scripts/maintenance/portability-check
