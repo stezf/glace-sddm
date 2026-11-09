@@ -31,18 +31,18 @@ copy_tree() {
     cp -R "$source_dir"/. "$destination_dir"/
 }
 
-printf '%s\n' "Installing Glacé Shell dotfiles in $INSTALL_ROOT"
+printf '%s\n' "Installing Glacé-sddm dotfiles in $INSTALL_ROOT"
 
 mkdir -p "$INSTALL_ROOT" "$SERVICE_DIR"
-copy_tree "$ROOT_DIR/config" "$INSTALL_ROOT/config"
+copy_tree "$ROOT_DIR/src" "$INSTALL_ROOT/src"
 copy_tree "$ROOT_DIR/scripts" "$INSTALL_ROOT/scripts"
 
-cp "$ROOT_DIR/config/systemd/user/glace-ipc.service" "$SERVICE_DIR/glace-ipc.service"
+cp "$ROOT_DIR/src/systemd/user/glace-ipc.service" "$SERVICE_DIR/glace-ipc.service"
 
 # XKB reads this file directly from XDG_CONFIG_HOME. Preserve an existing
 # user configuration instead of overwriting it.
-if [ -f "$ROOT_DIR/config/kxkbrc" ] && [ ! -e "$CONFIG_HOME/kxkbrc" ]; then
-    cp "$ROOT_DIR/config/kxkbrc" "$CONFIG_HOME/kxkbrc"
+if [ -f "$ROOT_DIR/src/kxkbrc" ] && [ ! -e "$CONFIG_HOME/kxkbrc" ]; then
+    cp "$ROOT_DIR/src/kxkbrc" "$CONFIG_HOME/kxkbrc"
     : > "$INSTALL_ROOT/.kxkbrc-installed"
     printf '%s\n' 'XKB layout configuration installed.'
 fi
@@ -51,9 +51,9 @@ fi
 # root of a theme directory. SDDM_THEME_ROOT can be overridden for a
 # distribution with a different theme search policy.
 mkdir -p "$THEME_DIR"
-copy_tree "$ROOT_DIR/config" "$THEME_DIR/config"
-cp "$ROOT_DIR/config/sddm/metadata.desktop" "$THEME_DIR/metadata.desktop"
-cp "$ROOT_DIR/config/sddm/theme.conf" "$THEME_DIR/theme.conf"
+copy_tree "$ROOT_DIR/src" "$THEME_DIR/src/"
+cp "$ROOT_DIR/src/sddm/metadata.desktop" "$THEME_DIR/src/metadata.desktop"
+cp "$ROOT_DIR/src/sddm/theme.conf" "$THEME_DIR/src/theme.conf"
 
 if [ "${GLACE_SHELL_SKIP_SERVICE:-0}" = "1" ]; then
     printf '%s\n' 'Service activation skipped.'
