@@ -3,7 +3,7 @@ Description=Glace IPC Socket Listener
 After=graphical-session.target
 
 [Service]
-ExecStart=/home/esteband/Proyectos/glace-sddm/src/scripts/modules/ipc/target/release/glace-ipc
+ExecStart=/opt/glace-sddm/bin/glace-ipc
 Restart=on-failure
 
 [Install]

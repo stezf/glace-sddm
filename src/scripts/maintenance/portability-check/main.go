@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
@@ -29,10 +28,36 @@ var prohibitedPatterns = []string{
 // excludedNames are file or directory names to skip during the scan.
 var excludedNames = map[string]bool{
 	".git": true,
+	"target": true,
 }
 
-// pycPatterns matches generated Python bytecode files that must not be stored.
-var pycPatterns = []string{".pyc", ".pyo"}
+// excludedFiles are specific files to skip (self-references and compiled binaries).
+var excludedFiles = map[string]bool{
+	"main.go": true,
+	"portability": true,
+	"Install": true,
+	"Uninstall": true,
+	"glace-ipc": true,
+}
+
+// binaryExtensions are file extensions that should never be scanned as text.
+var binaryExtensions = []string{
+	".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp",
+	".ttf", ".otf", ".woff", ".woff2", ".eot", ".svg", ".ico",
+	".pdf", ".zip", ".tar", ".gz", ".xz", ".bz2",
+	".so", ".dll", ".dylib", ".a", ".o",
+}
+
+// isBinaryContent returns true if the file content contains null bytes,
+// which is a strong indicator of a binary file.
+func isBinaryContent(data []byte) bool {
+	for _, b := range data {
+		if b == 0 {
+			return true
+		}
+	}
+	return false
+}
 
 func main() {
 	root := "."
@@ -75,7 +100,7 @@ func scanForProhibitedPaths(root string, failed *bool) error {
 			return err
 		}
 
-		// Skip .git directory entirely.
+		// Skip excluded directories entirely.
 		if d.IsDir() {
 			if excludedNames[d.Name()] {
 				return filepath.SkipDir
@@ -83,10 +108,16 @@ func scanForProhibitedPaths(root string, failed *bool) error {
 			return nil
 		}
 
-		// Skip generated Python bytecode.
 		name := d.Name()
-		for _, ext := range pycPatterns {
-			if strings.HasSuffix(name, ext) {
+
+		// Skip excluded files (self-references and compiled binaries).
+		if excludedFiles[name] {
+			return nil
+		}
+
+		// Skip files with binary extensions.
+		for _, ext := range binaryExtensions {
+			if strings.HasSuffix(strings.ToLower(name), ext) {
 				return nil
 			}
 		}
@@ -97,6 +128,11 @@ func scanForProhibitedPaths(root string, failed *bool) error {
 			// If we cannot read a file, report it but do not fail the check.
 			fmt.Fprintf(os.Stderr, "portability check: could not inspect %s: %v\n", path, err)
 			*failed = true
+			return nil
+		}
+
+		// Skip binary files (null bytes indicate non-text content).
+		if isBinaryContent(data) {
 			return nil
 		}
 
@@ -129,7 +165,7 @@ func checkBytecode(root string, failed *bool) error {
 			return nil
 		}
 		name := d.Name()
-		for _, ext := range pycPatterns {
+		for _, ext := range []string{".pyc", ".pyo"} {
 			if strings.HasSuffix(name, ext) {
 				found = append(found, []byte(path+"\n")...)
 				return nil
@@ -147,5 +183,3 @@ func checkBytecode(root string, failed *bool) error {
 	}
 	return nil
 }
-
-var _ = regexp.MustCompile // placeholder para futura mejora con regex si es necesario
