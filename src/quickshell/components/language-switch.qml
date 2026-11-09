@@ -23,23 +23,9 @@ Item {
 			return;
 
 		var nextLanguage = language === "es" ? "en" : "es";
-		var xhr = new XMLHttpRequest();
-		xhr.open("POST", "http://127.0.0.1:18765/keyboard", true);
-		xhr.setRequestHeader("Content-Type", "application/json");
-		busy = true;
-		xhr.onreadystatechange = function() {
-			if (xhr.readyState !== XMLHttpRequest.DONE)
-				return;
-
-			busy = false;
-			if (xhr.status === 200) {
-				language = nextLanguage;
-				labelFade.restart();
-			} else {
-				console.warn("Could not change the keyboard language:", xhr.responseText);
-			}
-		};
-		xhr.send(JSON.stringify({ "layout": nextLanguage === "es" ? "es" : "us" }));
+		language = nextLanguage;
+		label = language === "es" ? "ESP" : "ENG";
+		labelFade.restart();
 	}
 
 	Text {

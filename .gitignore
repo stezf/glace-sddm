@@ -6,7 +6,10 @@ __pycache__/
 *.pyc
 *.pyo
 
-# GO
+# GO CI/CD bin files
+src/scripts/maintenance/portability-check/portability
+src/scripts/setup/install/Install
+src/scripts/setup/uninstall/Uninstall
 
 
 # Editor / OS

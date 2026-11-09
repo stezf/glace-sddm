@@ -12,19 +12,36 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-      - name: Comprobar rutas portables
-        run: ./src/scripts/maintenance/portability-check.sh
-      - name: Validar scripts de shell
-        # this .sh files are going to be .go files soon
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Build portability check
         run: |
-          sh -n src/setup/install.sh 
-          sh -n src/setup/uninstall.sh
-          sh -n scripts/maintenance/portability-check.sh
+          cd src/scripts/maintenance/portability-check
+          go build -o portability .
+
+      - name: Build install
+        run: |
+          cd src/scripts/setup/install
+          go build -o Install .
+
+      - name: Build uninstall
+        run: |
+          cd src/scripts/setup/uninstall
+          go build -o Uninstall .
+
+      - name: Comprobar rutas portables
+        run: ./src/scripts/maintenance/portability-check/portability .
+
       - name: Validar metadatos del tema
         run: |
           test -f src/metadata.desktop
           grep -qE '^MainScript=' src/metadata.desktop
           grep -qE '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir
+
       - name: Validar que los componentes referenciados existen
         run: |
           status=0
@@ -35,8 +52,10 @@ jobs:
             fi
           done < <(grep -E '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir)
           exit "$status"
+
       - name: Validar unidad systemd
-        run: systemd-analyze verify src/systemd/user/glace-ipc.service
+        run: systemd-analyze verify src/systemd/glace-ipc.service
+
       - name: Simular instalación en un HOME temporal
         run: |
           tmp=$(mktemp -d)
@@ -45,7 +64,7 @@ jobs:
           XDG_DATA_HOME="$tmp/.local/share" \
           SDDM_THEME_ROOT="$tmp/themes" \
           GLACE_SHELL_SKIP_SERVICE=1 \
-            sh src/setup/install.sh
+            ./src/scripts/setup/install/Install
           test -f "$tmp/.config/systemd/user/glace-ipc.service"
           test -f "$tmp/themes/glace-sddm/metadata.desktop"
           test -f "$tmp/themes/glace-sddm/sddm/Main.qml"
@@ -54,6 +73,6 @@ jobs:
           XDG_DATA_HOME="$tmp/.local/share" \
           SDDM_THEME_ROOT="$tmp/themes" \
           GLACE_SHELL_SKIP_SERVICE=1 \
-            sh src/setup/uninstall.sh
+            ./src/scripts/setup/uninstall/Uninstall
           test ! -d "$tmp/.config/glace-sddm"
           test ! -d "$tmp/themes/glace-sddm"

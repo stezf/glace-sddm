@@ -12,17 +12,12 @@ Item {
     readonly property string iconBase: Qt.resolvedUrl("../assets/icons/quick-dock")
     property string bridgeUrl: "http://127.0.0.1:18765"
 
-    // Network state. Bluetooth is intentionally disabled until its backend
-    // integration is added and tested.
     property bool wifiAvailable: false
     property bool wifiConnected: false
     property bool wifiEnabled: false
     property int wifiSignal: 0
     property bool ethernetAvailable: false
     property bool ethernetConnected: false
-    property bool bluetoothFeatureEnabled: false
-    property bool bluetoothAvailable: false
-    readonly property bool bluetoothEnabled: bluetoothFeatureEnabled && bluetoothAvailable
     property bool _networkRequestPending: false
 
     readonly property int wifiBars: wifiSignal >= 75 ? 3
@@ -60,7 +55,6 @@ Item {
             var state = JSON.parse(output)
             var wifi = state.wifi || {}
             var ethernet = state.ethernet || {}
-            var bluetooth = state.bluetooth || {}
 
             wifiAvailable = wifi.available === true
             wifiConnected = wifi.connected === true
@@ -69,7 +63,6 @@ Item {
 
             ethernetAvailable = ethernet.available === true
             ethernetConnected = ethernet.connected === true
-            bluetoothAvailable = bluetooth.available === true
         } catch (error) {
             console.warn("Could not read the network state:", error)
         }
@@ -122,7 +115,6 @@ Item {
 
     function expand() {
         animating = true
-        entryBT.start()
         entryWifi.start()
         entryEth.start()
         entrySuspend.start()
@@ -135,7 +127,6 @@ Item {
         expanded = false
         animating = true
         hideTimer.restart()
-        exitBT.start()
         exitWifi.start()
         exitEth.start()
         exitSuspend.start()
@@ -147,60 +138,6 @@ Item {
         id: iconColumn
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 24
-
-        // Bluetooth (top)
-        Loader {
-            id: loaderBT
-            width: 42; height: 42
-            source: dockContainer.iconBase + "/bt/Bluetooth.qml"
-            opacity: 0
-            visible: dockContainer.bluetoothEnabled && (dockContainer.expanded || dockContainer.animating)
-            property real entryOffset: 0
-            transform: Translate { y: loaderBT.entryOffset }
-
-            onLoaded: {
-                if (item)
-                    item.btOn = true
-            }
-
-            SequentialAnimation {
-                id: entryBT
-                PropertyAnimation { target: loaderBT; property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.OutCubic }
-                ParallelAnimation {
-                    PropertyAnimation { target: loaderBT; property: "entryOffset"; from: 15; to: 0; duration: 350; easing.type: Easing.OutBack }
-                }
-            }
-
-            SequentialAnimation {
-                id: exitBT
-                PauseAnimation { duration: 0 }
-                PropertyAnimation { target: loaderBT; property: "entryOffset"; to: 15; duration: 250; easing.type: Easing.InCubic }
-                PropertyAnimation { target: loaderBT; property: "opacity"; to: 0; duration: 150; easing.type: Easing.OutCubic }
-            }
-
-            SequentialAnimation {
-                id: bounceBT
-                PauseAnimation { duration: 0 }
-                PropertyAnimation { target: loaderBT; property: "scale"; to: 1.15; duration: 120; easing.type: Easing.OutQuad }
-                PropertyAnimation { target: loaderBT; property: "scale"; to: 0.95; duration: 90; easing.type: Easing.InOutQuad }
-                PropertyAnimation { target: loaderBT; property: "scale"; to: 1.0; duration: 90; easing.type: Easing.OutCubic }
-            }
-
-            SequentialAnimation {
-                id: pulseBT
-                PropertyAnimation { target: loaderBT; property: "scale"; to: 0.92; duration: 50; easing.type: Easing.OutQuad }
-                PropertyAnimation { target: loaderBT; property: "scale"; to: 1.0; duration: 70; easing.type: Easing.OutCubic }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    pulseBT.start()
-                    if (loaderBT.item) loaderBT.item.toggle()
-                }
-            }
-        }
 
         // WiFi
         Item {
@@ -498,7 +435,6 @@ Item {
                         } else {
                             dockContainer.expanded = true
                             dockContainer.expand()
-                            bounceBT.start()
                             bounceWifi.start()
                             bounceEth.start()
                             bounceSuspend.start()

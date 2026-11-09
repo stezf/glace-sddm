@@ -42,21 +42,19 @@ Rectangle {
         fadeToMain.restart();
     }
 
-    function performPowerAction(action) {
-        if (typeof sddm === "undefined") {
-            console.warn("Power actions require the SDDM greeter context.");
-            return;
-        }
+    readonly property string bridgeUrl: "http://127.0.0.1:18765"
 
-        if (action === "suspend" && sddm.canSuspend) {
-            sddm.suspend();
-        } else if (action === "restart" && sddm.canReboot) {
-            sddm.reboot();
-        } else if (action === "power" && sddm.canPowerOff) {
-            sddm.powerOff();
-        } else {
-            console.warn("The requested power action is not available:", action);
+    function performPowerAction(action) {
+        var xhr = new XMLHttpRequest()
+        xhr.open("POST", bridgeUrl + "/power", true)
+        xhr.setRequestHeader("Content-Type", "application/json")
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            if (xhr.status !== 200)
+                console.warn("Power Action Failed:", action, xhr.responseText || xhr.status)
         }
+        xhr.send(JSON.stringify({ "action": action }))
     }
 
     width: Screen.width
@@ -154,8 +152,6 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 45
             anchors.bottomMargin: 40
-            bluetoothFeatureEnabled: false
-
             onSuspendRequested: root.performPowerAction("suspend")
             onRestartRequested: root.performPowerAction("restart")
             onPowerRequested: root.performPowerAction("power")
@@ -356,7 +352,7 @@ Rectangle {
     }
 
     Shortcut {
-        sequence: "Ctrl+Space"
+        sequence: "Meta+Space"
         onActivated: keyLangButton.toggleLanguage()
     }
 

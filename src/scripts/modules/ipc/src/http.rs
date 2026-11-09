@@ -63,8 +63,8 @@ async fn handle_network() -> Json<NetworkResponse> {
 
 async fn handle_power(Json(payload): Json<PowerRequest>) -> Result<Json<PowerResponse>, (StatusCode, Json<ErrorResponse>)> {
     let action = match payload.action.as_str() {
-        "poweroff" => PowerAction::Poweroff,
-        "reboot" => PowerAction::Reboot,
+        "poweroff" | "power" => PowerAction::Poweroff,
+        "reboot" | "restart" => PowerAction::Reboot,
         "suspend" => PowerAction::Suspend,
         other => {
             return Err((
