@@ -52,6 +52,12 @@ jobs:
           cd src/scripts/setup/uninstall
           go build -o Uninstall .
 
+      - name: Checkout-systemd
+        uses: actions/checkout@v5
+
+      - name: Verify systemd unit
+        run: systemd-analyze verify src/systemd/glace-ipc.service
+
   theme:
     runs-on: ubuntu-24.04
     steps:
@@ -74,16 +80,6 @@ jobs:
             fi
           done < <(grep -E '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir)
           exit "$status"
-
-  systemd:
-    needs: build
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Validar unidad systemd
-        run: systemd-analyze verify src/systemd/glace-ipc.service
 
   install-test:
     needs: build
