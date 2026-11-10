@@ -125,7 +125,7 @@ func main() {
 
 	// SDDM theme.
 	os.MkdirAll(themeDir, 0o755)
-	copyTree(filepath.Join(rootDir, "src"), filepath.Join(themeDir, "config"))
+	copyTree(filepath.Join(rootDir, "src", "sddm"), filepath.Join(themeDir, "sddm"))
 	if err := copyFile(filepath.Join(rootDir, "src", "metadata.desktop"), filepath.Join(themeDir, "metadata.desktop")); err != nil {
 		fmt.Fprintf(os.Stderr, "could not install metadata.desktop: %v\n", err)
 		os.Exit(1)

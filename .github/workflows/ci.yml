@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  # build: Compile every artefacts of the project (Rust + Go)
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      rust-built: ${{ steps.build-rust.outputs.built }}
+      go-built: ${{ steps.build-go.outputs.built }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Build backend IPC (Rust)
+        id: build-rust
+        run: |
+          cd src/scripts/modules/ipc
+          cargo build --release
+          echo "built=true" >> $GITHUB_OUTPUT
+
+      - name: Install backend IPC binary to /usr/bin
+        run: |
+          sudo install -m 0755 src/scripts/modules/ipc/target/release/glace-ipc /usr/bin/glace-ipc
+
+      - name: Build portability-check (Go)
+        id: build-go
+        run: |
+          cd src/scripts/maintenance/portability-check
+          go build -o portability .
+          echo "built=true" >> $GITHUB_OUTPUT
+
+      - name: Build install (Go)
+        run: |
+          cd src/scripts/setup/install
+          go build -o Install .
+
+      - name: Build uninstall (Go)
+        run: |
+          cd src/scripts/setup/uninstall
+          go build -o Uninstall .
+
+  # theme: Valida metadatos del tema y componentes QML referenciados
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  theme:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Validar metadatos del tema
+        run: |
+          test -f src/metadata.desktop
+          grep -qE '^MainScript=' src/metadata.desktop
+          grep -qE '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir
+
+      - name: Validar que los componentes referenciados existen
+        run: |
+          status=0
+          while read -r name version file; do
+            if [ ! -f "src/quickshell/components/$file" ]; then
+              echo "qmldir registra $name pero falta components/$file" >&2
+              status=1
+            fi
+          done < <(grep -E '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir)
+          exit "$status"
+
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  # systemd: Verifica la unidad de servicio del backend IPC
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  systemd:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Validar unidad systemd
+        run: systemd-analyze verify src/systemd/glace-ipc.service
+
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  # install-test: Simula instalación y desinstalación en un HOME temporal
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  install-test:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Build install
+        run: |
+          cd src/scripts/setup/install
+          go build -o Install .
+
+      - name: Build uninstall
+        run: |
+          cd src/scripts/setup/uninstall
+          go build -o Uninstall .
+
+      - name: Simular instalación en un HOME temporal
+        run: |
+          tmp=$(mktemp -d)
+          HOME="$tmp" \
+          XDG_CONFIG_HOME="$tmp/.config" \
+          XDG_DATA_HOME="$tmp/.local/share" \
+          SDDM_THEME_ROOT="$tmp/themes" \
+          GLACE_SHELL_SKIP_SERVICE=1 \
+            ./src/scripts/setup/install/Install
+          test -f "$tmp/.config/systemd/user/glace-ipc.service"
+          test -f "$tmp/themes/glace-sddm/metadata.desktop"
+          test -f "$tmp/themes/glace-sddm/sddm/Main.qml"
+          HOME="$tmp" \
+          XDG_CONFIG_HOME="$tmp/.config" \
+          XDG_DATA_HOME="$tmp/.local/share" \
+          SDDM_THEME_ROOT="$tmp/themes" \
+          GLACE_SHELL_SKIP_SERVICE=1 \
+            ./src/scripts/setup/uninstall/Uninstall
+          test ! -d "$tmp/.config/glace-sddm"
+          test ! -d "$tmp/themes/glace-sddm"
