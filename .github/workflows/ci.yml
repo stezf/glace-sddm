@@ -5,9 +5,6 @@ on:
   pull_request:
 
 jobs:
-  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  # build: Compile every artefacts of the project (Rust + Go)
-  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   build:
     runs-on: ubuntu-24.04
     outputs:
@@ -55,8 +52,6 @@ jobs:
           cd src/scripts/setup/uninstall
           go build -o Uninstall .
 
-  # theme: Valida metadatos del tema y componentes QML referenciados
-  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   theme:
     runs-on: ubuntu-24.04
     steps:
@@ -80,10 +75,8 @@ jobs:
           done < <(grep -E '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir)
           exit "$status"
 
-  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  # systemd: Verifica la unidad de servicio del backend IPC
-  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   systemd:
+    needs: build
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -92,9 +85,6 @@ jobs:
       - name: Validar unidad systemd
         run: systemd-analyze verify src/systemd/glace-ipc.service
 
-  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  # install-test: Simula instalación y desinstalación en un HOME temporal
-  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   install-test:
     needs: build
     runs-on: ubuntu-24.04
