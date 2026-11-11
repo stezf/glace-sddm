@@ -1,0 +1,23 @@
+post_install() {
+    # Notify user about manual steps needed
+    echo ":: Glacé Shell SDDM Theme installed."
+    echo ""
+    echo ":: To complete the setup, run the following as your user:"
+    echo "    systemctl --user daemon-reload"
+    echo "    systemctl --user enable --now glace-ipc.service"
+    echo ""
+    echo ":: Or run the setup tool:"
+    echo "    glace-install"
+    echo ""
+    echo ":: SDDM theme configured in /etc/sddm.conf"
+    echo ":: Theme files in /usr/share/sddm/themes/glace-sddm/"
+    echo ""
+    echo ":: Restart SDDM or log out and back in to apply the theme."
+}
+
+post_remove() {
+    echo ":: Glacé Shell SDDM Theme removed."
+    echo ":: You may want to disable the user service:"
+    echo "    systemctl --user disable --now glace-ipc.service"
+    echo "    systemctl --user daemon-reload"
+}
