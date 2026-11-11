@@ -18,3 +18,10 @@ src/scripts/setup/uninstall/Uninstall
 *.swp
 .DS_Store
 .directory
+
+# Makepkg / AUR build artifacts
+glace-sddm/
+src/glace-sddm/
+*.pkg.tar.zst
+*.pkg.tar.zst.sign
+.SRCINFO
