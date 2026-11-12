@@ -107,7 +107,7 @@ Glacé Shell SDDM Theme - Installation Notes
 1. The SDDM theme has been installed to /usr/share/sddm/themes/glace-sddm/
    and /etc/sddm.conf has been configured to use it.
 
-2. The IPC backend binary is at /usr/bin/glace-ipc and the systemd user
+2. The IPC backend binary at /usr/bin/glace-ipc and the systemd user
    service is installed at /usr/lib/systemd/user/glace-ipc.service.
 
 3. To enable the IPC service for your user:
