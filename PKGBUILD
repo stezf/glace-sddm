@@ -1,4 +1,4 @@
-# Maintainer: Esteban David <esteban@example.com>
+# Maintainer: Esteban David <e306711@gmail.com>
 pkgname=glace-sddm
 pkgver=0.1.0
 pkgrel=1
@@ -22,12 +22,12 @@ prepare() {
 build() {
     cd "glace-sddm"
 
-    # ── Build Rust backend IPC ──
+    # Build Rust backend IPC
     cd src/scripts/modules/ipc
     cargo build --release --offline 2>/dev/null || cargo build --release
     cd ../../../..
 
-    # ── Build Go setup tools ──
+    # Build Go setup tools
     # install
     cd src/scripts/setup/install
     go build -o Install .
@@ -47,11 +47,11 @@ build() {
 package() {
     cd "glace-sddm"
 
-    # ── Install Rust backend IPC binary ──
+    # Install Rust backend IPC binary
     install -Dm 0755 src/scripts/modules/ipc/target/release/glace-ipc \
         "${pkgdir}/usr/bin/glace-ipc"
 
-    # ── Install Go setup binaries ──
+    # Install Go setup binaries
     install -Dm 0755 src/scripts/setup/install/Install \
         "${pkgdir}/usr/bin/glace-install"
     install -Dm 0755 src/scripts/setup/uninstall/Uninstall \
@@ -59,22 +59,19 @@ package() {
     install -Dm 0755 src/scripts/maintenance/portability-check/portability \
         "${pkgdir}/usr/bin/glace-portability-check"
 
-    # ── Install SDDM theme files ──
-    # Theme root
+    # Install SDDM theme files
     install -Dm 0644 src/metadata.desktop \
         "${pkgdir}/usr/share/sddm/themes/glace-sddm/metadata.desktop"
     install -Dm 0644 src/theme.conf \
         "${pkgdir}/usr/share/sddm/themes/glace-sddm/theme.conf"
-
-    # Main QML entry
     install -Dm 0644 src/sddm/Main.qml \
         "${pkgdir}/usr/share/sddm/themes/glace-sddm/sddm/Main.qml"
 
-    # ── Install systemd user service ──
+    # Install systemd user service
     install -Dm 0644 src/systemd/glace-ipc.service \
         "${pkgdir}/usr/lib/systemd/user/glace-ipc.service"
 
-    # ── Install SDDM configuration ──
+    # Install SDDM configuration
     install -Dm 0644 /dev/null "${pkgdir}/etc/sddm.conf"
     cat > "${pkgdir}/etc/sddm.conf" <<'EOF'
 [Theme]
@@ -82,32 +79,30 @@ ThemeDir=/usr/share/sddm/themes
 Current=glace-sddm
 EOF
 
-    # ── Install additional assets ──
-    # Quickshell components
-    cp -r src/quickshell "${pkgdir}/usr/share/glace-sddm/quickshell"
-    # Shaders
-    cp -r src/shaders "${pkgdir}/usr/share/glace-sddm/shaders"
-    # Wallpapers
-    cp -r src/Wallpapers "${pkgdir}/usr/share/glace-sddm/Wallpapers"
-    # Fonts
-    cp -r src/fonts "${pkgdir}/usr/share/glace-sddm/fonts"
-    # Config
-    cp -r src/config "${pkgdir}/usr/share/glace-sddm/config" 2>/dev/null || true
-    # Scripts (maintenance modules)
+    # Install additional assets under /usr/share/glace-sddm/
+    install -d "${pkgdir}/usr/share/glace-sddm"
+    cp -r src/quickshell "${pkgdir}/usr/share/glace-sddm/"
+    cp -r src/shaders "${pkgdir}/usr/share/glace-sddm/"
+    cp -r src/Wallpapers "${pkgdir}/usr/share/glace-sddm/"
+    cp -r src/fonts "${pkgdir}/usr/share/glace-sddm/"
+    cp -r src/config "${pkgdir}/usr/share/glace-sddm/" 2>/dev/null || true
+
+    # Scripts (maintenance modules) - EXCLUYE target/ de Rust para no hinchar el paquete
+    rm -rf src/scripts/modules/ipc/target
     cp -r src/scripts "${pkgdir}/usr/share/glace-sddm/scripts"
+
     # XKB layout config
     install -Dm 0644 src/kxkbrc \
         "${pkgdir}/usr/share/glace-sddm/kxkbrc"
 
-    # ── Set permissions on directories ──
+    # Set permissions
     find "${pkgdir}/usr/share/glace-sddm" -type d -exec chmod 0755 {} +
     find "${pkgdir}/usr/share/glace-sddm" -type f -exec chmod 0644 {} +
 
-    # ── Post-install notes ──
+    # Post-install notes
     install -Dm 0644 /dev/null "${pkgdir}/usr/share/doc/glace-sddm/NOTES"
     cat > "${pkgdir}/usr/share/doc/glace-sddm/NOTES" <<'EOF'
 Glacé Shell SDDM Theme - Installation Notes
-===========================================
 
 1. The SDDM theme has been installed to /usr/share/sddm/themes/glace-sddm/
    and /etc/sddm.conf has been configured to use it.
@@ -127,11 +122,10 @@ Glacé Shell SDDM Theme - Installation Notes
 5. And finally, restart SDDM or log out and back in to apply the SDDM theme!
 EOF
 
-    # ── Install documentation ──
+    # Documentation
     install -Dm 0644 /dev/null "${pkgdir}/usr/share/doc/glace-sddm/README"
     cat > "${pkgdir}/usr/share/doc/glace-sddm/README" <<'EOF'
 Glacé Shell SDDM Theme
-=====================
 
 A modern, Neumorphism SDDM theme with UI shaders.
 

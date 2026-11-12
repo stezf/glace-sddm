@@ -14,7 +14,7 @@ systemctl --user enable --now glace-ipc.service 2>/dev/null || true
 # Notify the user about SDDM configuration.
 if command -v sddm >/dev/null 2>&1 || command -v sddm-greeter >/dev/null 2>&1; then
     echo "SDDM detected. Theme configured at /etc/sddm.conf."
-    echo "Restart SDDM or log out and back in to apply the theme."
+    echo "Restart SDDM or log out and back in to apply the theme!\n"
 fi
 
-echo "Post-installation complete."
+echo "Post-installation job complete..."

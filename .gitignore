@@ -24,4 +24,7 @@ glace-sddm/
 src/glace-sddm/
 *.pkg.tar.zst
 *.pkg.tar.zst.sign
-.SRCINFO
+src/glace-sddm.install
+
+# PKGBUILD.bak
+PKGBUILD.bak

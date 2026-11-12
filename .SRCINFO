@@ -1,0 +1,21 @@
+pkgbase = glace-sddm
+	pkgdesc = Glacé SDDM - Modern Neumorphism SDDM theme with Rust IPC backend and Go setup
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/stezf/glace-sddm
+	install = glace-sddm.install
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = rust
+	makedepends = go
+	makedepends = cargo
+	makedepends = git
+	depends = sddm
+	depends = systemd
+	depends = qt6-declarative
+	source = git+https://github.com/stezf/glace-sddm.git#tag=v0.1.0
+	source = glace-sddm.install
+	sha256sums = SKIP
+	sha256sums = SKIP
+
+pkgname = glace-sddm
