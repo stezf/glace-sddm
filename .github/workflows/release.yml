@@ -1,0 +1,182 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  # building: Compile Rust, Go & pack everything for the release
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
+      tag: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # necesary to fetch history commits
+
+      - name: Get version from tag
+        id: get_version
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Build backend IPC (Rust)
+        run: |
+          cd src/scripts/modules/ipc
+          cargo build --release
+
+      - name: Build setup tools (Go)
+        run: |
+          cd src/scripts/setup/install && go build -o Install .
+          cd ../../uninstall && go build -o Uninstall .
+          cd ../../maintenance/portability-check && go build -o portability .
+
+      - name: Create source tarball
+        run: |
+          VERSION=${{ steps.get_version.outputs.version }}
+          tar -czf glace-sddm-${VERSION}.tar.gz \
+            --exclude='.git' \
+            --exclude='target' \
+            --exclude='Cargo.lock' \
+            --exclude='*.pkg.tar.zst' \
+            --exclude='__pycache__' \
+            PKGBUILD \
+            glace-sddm.install \
+            src/
+
+      - name: Generate checksums
+        run: |
+          VERSION=${{ steps.get_version.outputs.version }}
+          sha256sum glace-sddm-${VERSION}.tar.gz > glace-sddm-${VERSION}.tar.gz.sha256
+          sha256sum src/scripts/modules/ipc/target/release/glace-ipc > glace-ipc-${VERSION}.sha256
+          sha256sum src/scripts/setup/install/Install > glace-install-${VERSION}.sha256
+          sha256sum src/scripts/setup/uninstall/Uninstall > glace-uninstall-${VERSION}.sha256
+          sha256sum src/scripts/maintenance/portability-check/portability > glace-portability-check-${VERSION}.sha256
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-assets
+          path: |
+            glace-sddm-${{ steps.get_version.outputs.version }}.tar.gz
+            glace-sddm-${{ steps.get_version.outputs.version }}.tar.gz.sha256
+            glace-ipc-${{ steps.get_version.outputs.version }}.sha256
+            glace-install-${{ steps.get_version.outputs.version }}.sha256
+            glace-uninstall-${{ steps.get_version.outputs.version }}.sha256
+            glace-portability-check-${{ steps.get_version.outputs.version }}.sha256
+
+
+  # changelog: Generate notes version at Conventional Commits
+  changelog:
+    runs-on: ubuntu-24.04
+    needs: build
+    outputs:
+      changelog: ${{ steps.generate_changelog.outputs.changelog }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Generate changelog from conventional commits
+        id: generate_changelog
+        run: |
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 --match='v*' ${GITHUB_REF_NAME}^ 2>/dev/null || echo "")
+          if [ -z "$PREVIOUS_TAG" ]; then
+            COMMIT_RANGE="${GITHUB_REF_NAME}"
+          else
+            COMMIT_RANGE="${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
+          fi
+
+          echo "Commit range: $COMMIT_RANGE"
+
+          # Generar changelog agrupado por tipo de conventional commit
+          {
+            echo "# Changelog for ${GITHUB_REF_NAME}"
+            echo ""
+            echo "## 🚀 Features"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -i "^feat" || echo "  (none)"
+            echo ""
+            echo "## 🐛 Bug Fixes"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -i "^fix" || echo "  (none)"
+            echo ""
+            echo "## 📚 Documentation"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -i "^docs" || echo "  (none)"
+            echo ""
+            echo "## ✨ Style"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -i "^style" || echo "  (none)"
+            echo ""
+            echo "## ♻️ Refactor"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -i "^refactor" || echo "  (none)"
+            echo ""
+            echo "## ✅ Tests"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -i "^test" || echo "  (none)"
+            echo ""
+            echo "## 🔧 Chores"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -i "^chore" || echo "  (none)"
+            echo ""
+            echo "## 📦 Other"
+            git log --pretty=format:"- %s (%h)" $COMMIT_RANGE | grep -ivE "^(feat|fix|docs|style|refactor|test|chore)" || echo "  (none)"
+            echo ""
+            echo ""
+            echo "note: This file is overwrited by release.yml."
+          } > changelog.md
+
+          cat changelog.md
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          cat changelog.md >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Upload changelog
+        uses: actions/upload-artifact@v5
+        with:
+          name: changelog
+          path: changelog.md
+
+  # release: Create draft on GitHub Releases
+  release:
+    runs-on: ubuntu-24.04
+    needs: [build, changelog]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v5
+        with:
+          name: release-assets
+
+      - name: Download changelog
+        uses: actions/download-artifact@v5
+        with:
+          name: changelog
+
+      - name: Create GitHub Release (draft)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.build.outputs.tag }}
+          name: ${{ needs.build.outputs.tag }}
+          body_path: changelog.md
+          draft: true
+          prerelease: false
+          files: |
+            glace-sddm-*.tar.gz
+            glace-sddm-*.tar.gz.sha256
+            glace-ipc-*.sha256
+            glace-install-*.sha256
+            glace-uninstall-*.sha256
+            glace-portability-check-*.sha256
