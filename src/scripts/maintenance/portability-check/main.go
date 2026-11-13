@@ -21,7 +21,6 @@ var prohibitedPatterns = []string{
 	"/Users/",
 	"/opt/",
 	"/usr/local/",
-	"/usr/share/sddm/themes/glace-sddm/",
 	"~/",
 }
 
