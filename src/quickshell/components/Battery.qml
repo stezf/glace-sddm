@@ -30,7 +30,7 @@ Item {
     property color textColor: "#FFFFFF"
     property color lowColor: "#d40000"
 
-    property url fontSource: Qt.resolvedUrl("../../fonts/Esteadad.ttf")
+    property url fontSource: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
     property int fontSize: 13
 
     property int enterDuration: 380

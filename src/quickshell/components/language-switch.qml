@@ -13,9 +13,9 @@ Item {
 	implicitHeight: 30
 
 	FontLoader {
-		id: estedad
-		// Estedad-VF defaults to Thin/Regular; use the static bold face for this label.
-		source: Qt.resolvedUrl("../../fonts/Esteadad.ttf")
+		id: googleSansFlex
+		// GoogleSansFlex defaults to Thin/Regular; use the static bold face for this label.
+		source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
 	}
 
 	function toggleLanguage() {
@@ -33,13 +33,13 @@ Item {
 		anchors.fill: parent
 		text: keyLangBtn.label
 		color: keyLangBtn.textColor
-		font.family: estedad.name
+		font.family: GoogleSansFlex.name
 		font.pixelSize: keyLangBtn.textPixelSize
 		font.weight: Font.Bold
 		horizontalAlignment: Text.AlignHCenter
 		verticalAlignment: Text.AlignVCenter
 		renderType: Text.NativeRendering
-		opacity: 1
+		opacity: 0.77
 
 		Behavior on scale {
 			NumberAnimation {

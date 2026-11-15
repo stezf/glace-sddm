@@ -24,12 +24,12 @@ Item {
 
     FontLoader {
         id: konkhmer
-        source: Qt.resolvedUrl("../../fonts/KhokhemerSleokchher.ttf")
+        source: Qt.resolvedUrl("../../fonts/clock/KhokhemerSleokchher.ttf")
     }
 
     FontLoader {
-        id: estedad
-        source: Qt.resolvedUrl("../../fonts/Esteadad.ttf")
+        id: googleSansFlex
+        source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
     }
 
     Behavior on opacity {
@@ -60,6 +60,7 @@ Item {
                 styleColor: "#6c000000"
                 visible: false
                 renderType: Text.NativeRendering
+                opacity: 0.9
             }
 
             MultiEffect {
@@ -89,7 +90,7 @@ Item {
                 anchors.fill: parent
                 text: clockWidget.dateString
                 font.pixelSize: 40
-                font.family: konkhmer.name
+                font.family: googleSansFlex.name
                 color: "#FFFFFF"
                 style: Text.Raised
                 styleColor: "#6c000000"

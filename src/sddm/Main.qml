@@ -83,13 +83,7 @@ Rectangle {
             
         }
 
-        GlaceComponent.ClockWidget {
-            id: clockWidget
-            horizontalPosition: 0.5
-            verticalPosition: 0.2
-            dateHorizontalOffset: 0
-            dateVerticalOffset: -100
-        }
+        
 
         Item {
             id: spaceHint
@@ -103,7 +97,7 @@ Rectangle {
 
             FontLoader {
                 id: spaceHintFont
-                source: Qt.resolvedUrl("../fonts/Esteadad.ttf")
+                source: Qt.resolvedUrl("../fonts/compact/GoogleSansFlex24pt-M.ttf")
             }
 
             Image {
@@ -123,10 +117,11 @@ Rectangle {
                     id: chevronPulse
                     loops: Animation.Infinite
                     running: true
-                    PauseAnimation { duration: 5005 }
-                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.3; duration: 1200; easing.type: Easing.OutQuad }
-                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 0.9; duration: 400; easing.type: Easing.InOutQuad }
-                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.0; duration: 400; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: 4004 }
+                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.25; duration: 900; easing.type: Easing.OutQuad }
+                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 0.95; duration: 600; easing.type: Easing.InOutQuad }
+                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.03; duration: 600; easing.type: Easing.OutCubic }
+                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.0; duration: 600; easing.type: Easing.InOutQuad }
                 }
             }
 
@@ -137,25 +132,16 @@ Rectangle {
                 anchors.topMargin: 2
                 text: "Press Space to Unlock"
                 color: "#F3F3F3"
-                opacity: 0.6
+                opacity: 0.67
                 font.family: spaceHintFont.name
-                font.pixelSize: 15
+                font.pixelSize: 14
                 font.weight: Font.Light
                 horizontalAlignment: Text.AlignHCenter
                 renderType: Text.NativeRendering
             }
         }
 
-        GlaceComponent.QuickDock {
-            id: quickDock
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.rightMargin: 45
-            anchors.bottomMargin: 40
-            onSuspendRequested: root.performPowerAction("suspend")
-            onRestartRequested: root.performPowerAction("restart")
-            onPowerRequested: root.performPowerAction("power")
-        }
+
 
         GlaceComponent.BatteryPill {
             id: batteryPill
@@ -166,14 +152,39 @@ Rectangle {
             useSysfs: true
         }
 
-        GlaceComponent.KeyLangBtn {
+        
+    }
+
+    GlaceComponent.ClockWidget {
+            id: clockWidget
+            horizontalPosition: 0.5
+            verticalPosition: 0.2
+            dateHorizontalOffset: 0
+            dateVerticalOffset: -100
+            z: 10
+            opacity: 0.87
+        }
+
+    GlaceComponent.KeyLangBtn {
             id: keyLangButton
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.leftMargin: 32
             anchors.bottomMargin: 32
+            z: 10
         }
-    }
+
+    GlaceComponent.QuickDock {
+            id: quickDock
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 45
+            anchors.bottomMargin: 40
+            onSuspendRequested: root.performPowerAction("suspend")
+            onRestartRequested: root.performPowerAction("restart")
+            onPowerRequested: root.performPowerAction("power")
+            z: 10
+        }
 
     // Gaussian blur over the whole backdrop: wallpaper plus greeter widgets.
     // Drawn above uiLayer and opaque, so it covers the sharp version without
@@ -183,7 +194,7 @@ Rectangle {
 
         anchors.fill: parent
         target: uiLayer
-        radius: 48
+        radius: 54
         amount: 0
     }
 
@@ -340,7 +351,7 @@ Rectangle {
         NumberAnimation {
             target: spaceHint
             property: "opacity"
-            to: root.hintDismissed ? 0 : 1
+            to: root.hintDismissed ? 1 : 1
             duration: 400
             easing.type: Easing.OutCubic
         }

@@ -12,7 +12,7 @@ src/scripts/setup/install/Install
 src/scripts/setup/uninstall/Uninstall
 
 
-# Editor / OS
+# Editor
 .idea/
 .vscode/
 *.swp
@@ -28,3 +28,12 @@ src/glace-sddm.install
 
 # PKGBUILD.bak
 PKGBUILD.bak
+
+# Google fonts
+src/fonts/google
+
+# Extra fonts
+src/fonts/extra
+
+# yes
+.env
