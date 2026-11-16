@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// Login prompt: avatar del usuario y nombre, obtenidos del bridge IPC.
-// Dibujado sobre el blur del backdrop, por lo que permanece nítido.
+/// Login prompt ///
 Rectangle {
     id: loginPrompt
 
@@ -15,7 +14,7 @@ Rectangle {
     z: 50 
 
     // Estado del usuario obtenido del bridge IPC (GET /user)
-    property string userName: "Usuario"
+    property string userName: "User"
     property string userAvatar: ""
 
     FontLoader {
@@ -52,11 +51,11 @@ Rectangle {
         width: 300 - 48
         spacing: 0
 
-        // Avatar circular sin bordes, con sombra
+        // Avatar
         Rectangle {
             id: avatarRoot
-            width: 70
-            height: 70
+            width: 80
+            height: 80
             anchors.horizontalCenter: parent.horizontalCenter
             clip: true
             radius: width / 2
@@ -82,7 +81,7 @@ Rectangle {
                 shadowVerticalOffset: 6
             }
 
-            // Placeholder cuando no hay avatar disponible
+            // Placeholder
             Rectangle {
                 anchors.fill: parent
                 radius: width / 2
@@ -99,7 +98,7 @@ Rectangle {
             }
         }
 
-        // Nombre de usuario
+        // username
         Text {
             id: userNameText
             anchors.horizontalCenter: parent.horizontalCenter
