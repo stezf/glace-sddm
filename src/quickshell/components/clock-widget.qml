@@ -16,8 +16,13 @@ Item {
     // its resting place without anyone having to restore it.
     property real slideOffsetY: 0
 
+    // Scale factor applied on top of the layout size. Used by the unlock
+    // transition to shrink the clock while it slides upward.
+    property real scaleFactor: 1.0
+
     x: parent ? (parent.width - width) * horizontalPosition : 0
     y: (parent ? (parent.height - height) * verticalPosition : 0) + slideOffsetY
+    scale: scaleFactor
 
     property string timeString: ""
     property string dateString: ""
@@ -60,7 +65,7 @@ Item {
                 styleColor: "#6c000000"
                 visible: false
                 renderType: Text.NativeRendering
-                opacity: 0.9
+                
             }
 
             MultiEffect {
