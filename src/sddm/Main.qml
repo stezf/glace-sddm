@@ -22,8 +22,11 @@ Rectangle {
         spaceHint.visible = true;
         clockWidget.slideOffsetY = 0;
         clockWidget.scaleFactor = 1.0;
+        loginPromptContainer.visible = true;
         loginPrompt.visible = true;
         loginPrompt.opacity = 0;
+        loginPrompt.scale = 0.8;
+        loginPrompt.y = +50;
         backdropBlur.amount = 0;
 
         // Start the soft backdrop fade immediately with the login transition.
@@ -90,7 +93,7 @@ Rectangle {
             id: spaceHint
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 92
+            anchors.bottomMargin: -92
             width: 300
             height: 20
             opacity: 0.9
@@ -200,11 +203,18 @@ Rectangle {
     }
 
     // Above the blur, so the prompt stays sharp while everything behind it is
-    // diffused.
-    GlaceComponent.LoginPrompt {
-        id: loginPrompt
+    // diffused. Wrapped in an Item so that loginPrompt can animate its Y
+    // position freely without anchors.centerIn overriding it.
+    Item {
+        id: loginPromptContainer
+        width: 300
+        height: 160
         anchors.centerIn: parent
-        visible: false
+
+        GlaceComponent.LoginPrompt {
+            id: loginPrompt
+            visible: false
+        }
     }
 
     Rectangle {
@@ -219,7 +229,7 @@ Rectangle {
             running: true
 
             PauseAnimation {
-                duration: 165
+                duration: 166
             }
 
             NumberAnimation {
@@ -291,7 +301,7 @@ Rectangle {
         }
     }
 
-    // Phase 2: with the clock gone, diffuse what is left and bring the prompt
+    // Phase 2: with the clock up, diffuse what is left and bring the prompt
     // in on top of the blur.
     ParallelAnimation {
         id: blurIn
@@ -308,8 +318,30 @@ Rectangle {
             target: loginPrompt
             property: "opacity"
             to: 1
-            duration: 400
+            duration: 360
             easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: loginPrompt
+            property: "y"
+            to: -120
+            duration: 900
+            easing.type: Easing.InOutCubic
+        }
+
+        NumberAnimation {
+            target: loginPrompt
+            property: "scale"
+            to: 1
+            duration: 800
+            easing.type: Easing.InOutCubic
+        }
+
+        onStopped: {
+            if (root.transitionState === "login") {
+                loginPrompt.visible = true;
+            }
         }
     }
 
@@ -330,6 +362,14 @@ Rectangle {
             property: "opacity"
             to: 0
             duration: 280
+            easing.type: Easing.InOutCubic
+        }
+
+        NumberAnimation {
+            target: loginPrompt
+            property: "y"
+            to: +70
+            duration: 500
             easing.type: Easing.InOutCubic
         }
 

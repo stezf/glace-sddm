@@ -33,7 +33,7 @@ Item {
 		anchors.fill: parent
 		text: keyLangBtn.label
 		color: keyLangBtn.textColor
-		font.family: GoogleSansFlex.name
+		font.family: googleSansFlex.name
 		font.pixelSize: keyLangBtn.textPixelSize
 		font.weight: Font.Bold
 		horizontalAlignment: Text.AlignHCenter
