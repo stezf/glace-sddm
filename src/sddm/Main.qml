@@ -21,6 +21,7 @@ Rectangle {
         clockWidget.visible = true;
         spaceHint.visible = true;
         clockWidget.slideOffsetY = 0;
+        clockWidget.scaleFactor = 1.0;
         loginPrompt.visible = true;
         loginPrompt.opacity = 0;
         backdropBlur.amount = 0;
@@ -92,7 +93,7 @@ Rectangle {
             anchors.bottomMargin: 92
             width: 300
             height: 20
-            opacity: 1
+            opacity: 0.9
             visible: true
 
             FontLoader {
@@ -118,7 +119,7 @@ Rectangle {
                     loops: Animation.Infinite
                     running: true
                     PauseAnimation { duration: 4004 }
-                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.25; duration: 900; easing.type: Easing.OutQuad }
+                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.23; duration: 900; easing.type: Easing.InOutQuad }
                     PropertyAnimation { target: spaceChevron; property: "scale"; to: 0.95; duration: 600; easing.type: Easing.InOutQuad }
                     PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.03; duration: 600; easing.type: Easing.OutCubic }
                     PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.0; duration: 600; easing.type: Easing.InOutQuad }
@@ -132,7 +133,7 @@ Rectangle {
                 anchors.topMargin: 2
                 text: "Press Space to Unlock"
                 color: "#F3F3F3"
-                opacity: 0.67
+                opacity: 0.667
                 font.family: spaceHintFont.name
                 font.pixelSize: 14
                 font.weight: Font.Light
@@ -225,7 +226,7 @@ Rectangle {
                 target: welcomeOverlay
                 property: "opacity"
                 to: 0
-                duration: 1500
+                duration: 1666
                 easing.type: Easing.OutCubic
             }
 
@@ -245,25 +246,33 @@ Rectangle {
         NumberAnimation {
             target: shaderBgRoot
             property: "scale"
-            to: 1.2
-            duration: 500
+            to: 1.11
+            duration: 800
             easing.type: Easing.OutCubic
         }
 
         NumberAnimation {
             target: clockWidget
             property: "slideOffsetY"
-            to: -root.height
+            to: -110
             duration: 900
-            easing.type: Easing.OutCubic
+            easing.type: Easing.InOutCubic
+        }
+
+        NumberAnimation {
+            target: clockWidget
+            property: "scaleFactor"
+            to: 0.725
+            duration: 800
+            easing.type: Easing.InOutCubic
         }
 
         NumberAnimation {
             target: clockWidget
             property: "opacity"
-            to: 0
+            to: 1
             duration: 500
-            easing.type: Easing.InOutCubic
+            easing.type: Easing.InOutQuad
         }
 
         NumberAnimation {
@@ -271,12 +280,12 @@ Rectangle {
             property: "opacity"
             to: 0
             duration: 380
-            easing.type: Easing.InCubic
+            easing.type: Easing.InOutQuad
         }
 
         onStopped: {
             if (root.transitionState === "login") {
-                clockWidget.visible = false;
+                clockWidget.visible = true;
                 spaceHint.visible = false;
             }
         }
@@ -342,6 +351,14 @@ Rectangle {
 
         NumberAnimation {
             target: clockWidget
+            property: "scaleFactor"
+            to: 1.0
+            duration: 700
+            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: clockWidget
             property: "opacity"
             to: 1
             duration: 400
@@ -351,7 +368,7 @@ Rectangle {
         NumberAnimation {
             target: spaceHint
             property: "opacity"
-            to: root.hintDismissed ? 1 : 1
+            to: root.hintDismissed ? 0 : 1
             duration: 400
             easing.type: Easing.OutCubic
         }
