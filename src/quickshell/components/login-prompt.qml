@@ -49,7 +49,7 @@ Rectangle {
     Column {
         anchors.centerIn: parent
         width: 300 - 48
-        spacing: 0
+        spacing: 10
 
         // Avatar
         Rectangle {
@@ -57,10 +57,7 @@ Rectangle {
             width: 80
             height: 80
             anchors.horizontalCenter: parent.horizontalCenter
-            clip: true
             radius: width / 2
-            layer.enabled: true
-            layer.samples: 4
 
             Image {
                 id: avatarImage
@@ -69,16 +66,25 @@ Rectangle {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 smooth: true
-            }
 
-            MultiEffect {
-                anchors.fill: avatarImage
-                source: avatarImage
-                shadowEnabled: true
-                shadowColor: "#4c000000"
-                shadowBlur: 14
-                shadowHorizontalOffset: 0
-                shadowVerticalOffset: 6
+                // Rectangle.clip only clips to the item's rectangular bounds;
+                // it does not use Rectangle.radius. Mask the image itself.
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: Rectangle {
+                        width: avatarImage.width
+                        height: avatarImage.height
+                        radius: width / 2
+                        // The mask uses alpha: opaque inside, transparent outside.
+                        color: "white"
+                    }
+                    shadowEnabled: true
+                    shadowColor: "#4c000000"
+                    shadowBlur: 14
+                    shadowHorizontalOffset: 0
+                    shadowVerticalOffset: 6
+                }
             }
 
             // Placeholder
