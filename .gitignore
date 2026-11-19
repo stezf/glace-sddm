@@ -37,3 +37,11 @@ src/fonts/extra
 
 # yes
 .env
+
+# Qt build artifacts (components/cpp)
+src/quickshell/components/cpp/*.o
+src/quickshell/components/cpp/*.so
+src/quickshell/components/cpp/Makefile
+src/quickshell/components/cpp/.qmake.stash
+src/quickshell/components/cpp/moc_*.cpp
+src/quickshell/components/cpp/moc_predefs.h
