@@ -7,3 +7,4 @@ BatteryPill 1.0 Battery.qml
 KeyLangBtn 1.0 language-switch.qml
 GeneralBlur 1.0 blur.qml
 Slider 1.0 Slider.qml
+UserDelegate 1.0 userDelegate.qml

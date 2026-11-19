@@ -1,6 +1,7 @@
 import "../quickshell/components" as GlaceComponent
 import QtQuick
 import QtQuick.Window
+import com.glace.userdelegate
 
 Rectangle {
     id: root
@@ -211,9 +212,16 @@ Rectangle {
         height: 160
         anchors.centerIn: parent
 
+        UserDelegate {
+            id: userDelegate
+        }
+
         GlaceComponent.LoginPrompt {
             id: loginPrompt
             visible: false
+            userName: userDelegate.name || "User"
+            userAvatar: userDelegate.icon || ""
+            onUnlockRequested: root.showMain()
         }
     }
 
@@ -444,6 +452,13 @@ Rectangle {
                  return
 
             } else if (loginPrompt.visible && event.key === Qt.Key_Escape) {
+                root.showMain()
+                event.accepted = true
+                
+            } else if (loginPrompt.visible &&
+                (event.key === Qt.Key_Return ||
+                 event.key === Qt.Key_Enter ||
+                 event.key === Qt.Key_Space)) {
                 root.showMain()
                 event.accepted = true
             }

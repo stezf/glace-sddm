@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 
 /// Login prompt ///
 Rectangle {
@@ -13,9 +12,12 @@ Rectangle {
     height: 160
     z: 50 
 
-    // Estado del usuario obtenido del bridge IPC (GET /user)
+    // Estado del usuario (vinculado a UserDelegate del plugin C++, sin XHR al bridge)
     property string userName: "User"
     property string userAvatar: ""
+
+    // Signal emitido al solicitar desbloqueo (Space / Return / Enter).
+    signal unlockRequested
 
     FontLoader {
         id: promptFont
@@ -27,79 +29,85 @@ Rectangle {
         source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
     }
 
-    Component.onCompleted: {
-        var xhr = new XMLHttpRequest();
-        xhr.open("GET", "http://127.0.0.1:18765/user", true);
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
-                return;
-            if (xhr.status === 200) {
-                try {
-                    var data = JSON.parse(xhr.responseText);
-                    loginPrompt.userName = data.username || "Usuario";
-                    loginPrompt.userAvatar = data.avatar || "";
-                } catch (e) {
-                    console.warn("Could not parse user state:", e);
-                }
-            }
-        };
-        xhr.send();
-    }
-
     Column {
         anchors.centerIn: parent
         width: 300 - 48
         spacing: 10
 
-        // Avatar
-        Rectangle {
+        // Avatar (Canvas: recorte circular bulletproof)
+        Item {
             id: avatarRoot
-            width: 80
-            height: 80
+            width: 96
+            height: 96
             anchors.horizontalCenter: parent.horizontalCenter
-            radius: width / 2
 
+            // Imagen fuente: invisible, se carga de forma asíncrona.
             Image {
                 id: avatarImage
-                anchors.fill: parent
                 source: loginPrompt.userAvatar
-                fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                smooth: true
+                visible: false
 
-                // Rectangle.clip only clips to the item's rectangular bounds;
-                // it does not use Rectangle.radius. Mask the image itself.
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: Rectangle {
-                        width: avatarImage.width
-                        height: avatarImage.height
-                        radius: width / 2
-                        // The mask uses alpha: opaque inside, transparent outside.
-                        color: "white"
+                onStatusChanged: {
+                    if (status === Image.Ready) {
+                        avatarCanvas.requestPaint()
                     }
-                    shadowEnabled: true
-                    shadowColor: "#4c000000"
-                    shadowBlur: 14
-                    shadowHorizontalOffset: 0
-                    shadowVerticalOffset: 6
                 }
             }
 
-            // Placeholder
-            Rectangle {
+            Canvas {
+                id: avatarCanvas
                 anchors.fill: parent
-                radius: width / 2
-                color: "#3c3c3c"
-                visible: loginPrompt.userAvatar === ""
-                Text {
-                    anchors.centerIn: parent
-                    text: loginPrompt.userName.charAt(0).toUpperCase()
-                    color: "#ffffff"
-                    font.pixelSize: 32
-                    font.bold: true
-                    font.family: promptFont.name
+                antialiasing: true
+
+                onPaint: {
+                    var ctx = getContext("2d")
+                    if (!ctx) {
+                        return
+                    }
+
+                    var cx = width / 2
+                    var cy = height / 2
+                    var r = Math.min(width, height) / 2
+
+                    ctx.clearRect(0, 0, width, height)
+
+                    // Si no hay avatar definido, placeholder con letra del nombre
+                    if (loginPrompt.userAvatar === "") {
+                        ctx.fillStyle = "#3c3c3c"
+                        ctx.beginPath()
+                        ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+                        ctx.fill()
+                        ctx.fillStyle = "#ffffff"
+                        ctx.font = "bold 32px " + (promptFont.name || "sans-serif")
+                        ctx.textAlign = "center"
+                        ctx.textBaseline = "middle"
+                        ctx.fillText(loginPrompt.userName.charAt(0).toUpperCase(), cx, cy)
+                        return
+                    }
+
+                    // Si la imagen aún está cargando, placeholder gris
+                    if (avatarImage.status !== Image.Ready) {
+                        ctx.fillStyle = "#cccccc"
+                        ctx.beginPath()
+                        ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+                        ctx.fill()
+                        ctx.strokeStyle = "#999999"
+                        ctx.lineWidth = 1
+                        ctx.stroke()
+                        return
+                    }
+
+                    // --- Bulletproof Circular Avatar ---
+                    // 1. Definir ruta de recorte circular
+                    ctx.save()
+                    ctx.beginPath()
+                    ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+                    ctx.clip()
+
+                    // 2. Dibujar la imagen dentro del círculo (PreserveAspectCrop)
+                    ctx.drawImage(avatarImage, 0, 0, width, height)
+                    ctx.restore()    
                 }
             }
         }
