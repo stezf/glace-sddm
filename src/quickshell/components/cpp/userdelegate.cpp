@@ -10,6 +10,7 @@
 
 UserDelegate::UserDelegate(QObject *parent)
     : QObject(parent)
+    , m_capsLockActive(false)
 {
     resolveUser();
 }
@@ -22,6 +23,11 @@ QString UserDelegate::name() const
 QString UserDelegate::icon() const
 {
     return m_icon;
+}
+
+bool UserDelegate::capsLockActive() const
+{
+    return m_capsLockActive;
 }
 
 void UserDelegate::resolveUser()

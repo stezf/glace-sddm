@@ -18,7 +18,7 @@ Item {
     property Item target
 
     // Maximum blur radius in pixels. `amount` scales between 0 and this.
-    property real radius: 48
+    property real radius: 64
 
     // 0 = no blur at all, 1 = full radius. Animate this.
     property real amount: 0
