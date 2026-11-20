@@ -7,6 +7,7 @@ Rectangle {
     color: "transparent"
 
     property bool ready: opacity > 0.01
+    readonly property string iconLock: Qt.resolvedUrl("../assets/icons/lock.svg")
 
     width: 300
     height: 160
@@ -18,6 +19,18 @@ Rectangle {
 
     // Signal emitido al solicitar desbloqueo (Space / Return / Enter).
     signal unlockRequested
+
+    // Propiedades expuestas para controlar el focus desde Main.qml
+    property alias passwordFocus: passwordInput.focus
+    property alias passRect: loginPass
+    property alias capsLockActive: capsLockIndicator.capsLockActive
+
+    onUnlockRequested: {
+        console.log("loginPrompt: unlockRequested emitido")
+        console.log("  - passwordInput.text:", passwordInput.text)
+        console.log("  - loginPrompt.visible:", loginPrompt.visible)
+        console.log("  - passwordInput.focus:", passwordInput.focus)
+    }
 
     FontLoader {
         id: promptFont
@@ -122,6 +135,80 @@ Rectangle {
             font.family: promptFont.name
             font.pixelSize: 24
             font.weight: Font.DemiBold
+        }
+
+        Rectangle {
+            id: loginPass
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(80 + passwordInput.length * 15, 300)
+            height: 30
+            color: "#FFFFFF"
+            opacity: 0.5
+            radius: 13
+            clip: true
+            anchors.leftMargin: 9
+            anchors.rightMargin: 11
+
+            Behavior on width {
+                NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+            }
+
+            // field
+            TextInput {
+                id: passwordInput
+                anchors.left: lockIcon.right
+                anchors.leftMargin: 0
+                anchors.right: parent.right
+                anchors.rightMargin: 4
+                anchors.verticalCenter: parent.verticalCenter
+                clip: true
+                echoMode: TextInput.Password
+                color: "#ffffff"
+                font.pixelSize: 20
+                font.family: promptFont.name
+                cursorVisible: false
+                onAccepted: {
+                    console.log("loginPrompt: passwordInput.onAccepted")
+                    loginPrompt.unlockRequested()
+                }
+            }
+
+            // Ícono de candado
+            Image {
+                id: lockIcon
+                anchors.left: parent.left
+                anchors.margins: 4
+                anchors.verticalCenter: parent.verticalCenter
+                source: loginPrompt.iconLock
+                sourceSize.width: 20
+                sourceSize.height: 20
+            }
+        }
+
+        // Indicador de Caps Lock
+        Item {
+            id: capsLockIndicator
+            width: parent.width
+            height: 20
+
+            property bool capsLockActive: false
+
+            Text {
+                id: capsLockText
+                text: "Caps Lock"
+                color: "#ffacaa"
+                font.pixelSize: 12
+                anchors.horizontalCenter: parent.horizontalCenter
+                opacity: capsLockIndicator.capsLockActive ? 0.7 : 0
+                y: capsLockIndicator.capsLockActive ? -8 : -14
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+                }
+                Behavior on y {
+                    NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+                }
+            }
         }
     }
 }

@@ -33,6 +33,9 @@ Rectangle {
         // Start the soft backdrop fade immediately with the login transition.
         blurIn.restart();
         slideOut.restart();
+
+        // Iniciar el temporizador de inactividad al abrir el login
+        loginIdleTimer.restart();
     }
 
     function showMain() {
@@ -41,10 +44,19 @@ Rectangle {
         blurIn.stop();
         fadeToMain.stop();
 
-        loginPrompt.visible = true;
+        loginPrompt.visible = false;
         clockWidget.visible = true;
         spaceHint.visible = true;
         fadeToMain.restart();
+
+        // Limpiar el foco del campo de contraseña al volver al main
+        loginPrompt.passwordFocus = false;
+
+        // Restaurar el foco del teclado al keyScope para que Space funcione de nuevo
+        keyScope.focus = true;
+
+        // Detener el temporizador de inactividad al salir del login
+        loginIdleTimer.stop();
     }
 
     readonly property string bridgeUrl: "http://127.0.0.1:18765"
@@ -83,9 +95,28 @@ Rectangle {
         // Click anywhere to collapse QuickDock
         MouseArea {
             anchors.fill: parent
-            z: -1
-            onClicked: quickDock.collapse()
-            
+            z: 1000
+            propagateComposedEvents: true
+            onClicked: (mouse) => {
+                console.log("Main.qml: MouseArea.onClicked, loginPrompt.visible:", loginPrompt.visible)
+                console.log("Main.qml: passwordFocus:", loginPrompt.passwordFocus)
+                // Reiniciar el temporizador de inactividad en cualquier clic
+                loginIdleTimer.restart()
+                quickDock.collapse()
+                // Quitar el foco del campo de contraseña solo si se hace clic fuera del loginPass
+                if (loginPrompt.visible && loginPrompt.passwordFocus) {
+                    console.log("Main.qml: entro al if de desenfoque")
+                    var pos = loginPrompt.passRect.mapFromItem(root, mouse.x, mouse.y)
+                    console.log("Main.qml: mouse.x,y:", mouse.x, mouse.y, "-> pos en passRect:", pos.x, pos.y)
+                    console.log("Main.qml: clic dentro de passRect:", loginPrompt.passRect.contains(pos))
+                    if (!loginPrompt.passRect.contains(pos)) {
+                        loginPrompt.passwordFocus = false
+                        console.log("Main.qml: foco quitado de passwordInput, focus ahora:", loginPrompt.passwordFocus)
+                    }
+                } else {
+                    console.log("Main.qml: NO entro al if (visible o passwordFocus fallaron)")
+                }
+            }
         }
 
         
@@ -94,7 +125,7 @@ Rectangle {
             id: spaceHint
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: -92
+            anchors.bottomMargin: +72
             width: 300
             height: 20
             opacity: 0.9
@@ -221,7 +252,6 @@ Rectangle {
             visible: false
             userName: userDelegate.name || "User"
             userAvatar: userDelegate.icon || ""
-            onUnlockRequested: root.showMain()
         }
     }
 
@@ -264,8 +294,8 @@ Rectangle {
         NumberAnimation {
             target: shaderBgRoot
             property: "scale"
-            to: 1.11
-            duration: 800
+            to: 1.111
+            duration: 850
             easing.type: Easing.OutCubic
         }
 
@@ -273,7 +303,7 @@ Rectangle {
             target: clockWidget
             property: "slideOffsetY"
             to: -110
-            duration: 900
+            duration: 850
             easing.type: Easing.InOutCubic
         }
 
@@ -281,7 +311,7 @@ Rectangle {
             target: clockWidget
             property: "scaleFactor"
             to: 0.725
-            duration: 800
+            duration: 850
             easing.type: Easing.InOutCubic
         }
 
@@ -304,7 +334,7 @@ Rectangle {
         onStopped: {
             if (root.transitionState === "login") {
                 clockWidget.visible = true;
-                spaceHint.visible = false;
+                spaceHint.visible = true;
             }
         }
     }
@@ -334,7 +364,7 @@ Rectangle {
             target: loginPrompt
             property: "y"
             to: -120
-            duration: 900
+            duration: 850
             easing.type: Easing.InOutCubic
         }
 
@@ -342,7 +372,7 @@ Rectangle {
             target: loginPrompt
             property: "scale"
             to: 1
-            duration: 800
+            duration: 850
             easing.type: Easing.InOutCubic
         }
 
@@ -361,7 +391,7 @@ Rectangle {
             target: shaderBgRoot
             property: "scale"
             to: 1.0
-            duration: 700
+            duration: 850
             easing.type: Easing.OutCubic
         }
 
@@ -369,15 +399,23 @@ Rectangle {
             target: loginPrompt
             property: "opacity"
             to: 0
-            duration: 280
-            easing.type: Easing.InOutCubic
+            duration: 600
+            easing.type: Easing.OutCubic
         }
 
         NumberAnimation {
             target: loginPrompt
             property: "y"
-            to: +70
-            duration: 500
+            to: +999
+            duration: 700
+            easing.type: Easing.InOutCubic
+        }
+
+        NumberAnimation {
+            target: loginPrompt
+            property: "scale"
+            to: 0.1
+            duration: 450
             easing.type: Easing.InOutCubic
         }
 
@@ -401,22 +439,14 @@ Rectangle {
             target: clockWidget
             property: "scaleFactor"
             to: 1.0
-            duration: 700
-            easing.type: Easing.OutCubic
-        }
-
-        NumberAnimation {
-            target: clockWidget
-            property: "opacity"
-            to: 1
-            duration: 400
+            duration: 950
             easing.type: Easing.OutCubic
         }
 
         NumberAnimation {
             target: spaceHint
             property: "opacity"
-            to: root.hintDismissed ? 0 : 1
+            to: 1
             duration: 400
             easing.type: Easing.OutCubic
         }
@@ -424,6 +454,18 @@ Rectangle {
         onStopped: {
             if (root.transitionState === "main")
                 loginPrompt.visible = false;
+        }
+    }
+
+    // Temporizador de inactividad: vuelve al menú principal tras 1 minuto
+    // sin interacción en la pantalla de login.
+    Timer {
+        id: loginIdleTimer
+        interval: 60000
+        repeat: false
+        onTriggered: {
+            console.log("loginIdleTimer: inactividad detectada, volviendo al main")
+            root.showMain()
         }
     }
 
@@ -441,25 +483,28 @@ Rectangle {
             if (event.modifiers !== Qt.NoModifier)
                 return;
 
+            // Reiniciar el temporizador de inactividad en cualquier tecla
+            loginIdleTimer.restart()
+
+            // Detectar Caps Lock (funciona sin importar el foco del teclado)
+            if (event.key === Qt.Key_CapsLock && loginPrompt.visible) {
+                loginPrompt.capsLockActive = !loginPrompt.capsLockActive
+                event.accepted = true
+                return
+            }
+
             if (!loginPrompt.visible &&
-                (event.key === Qt.Key_Return ||
-                 event.key === Qt.Key_Enter ||
-                 event.key === Qt.Key_Space)) {
+                (event.key === Qt.Key_Space)) {
 
                  root.showLoginPrompt()
                  quickDock.collapse()
                  event.accepted = true
                  return
 
-            } else if (loginPrompt.visible && event.key === Qt.Key_Escape) {
-                root.showMain()
-                event.accepted = true
-                
             } else if (loginPrompt.visible &&
                 (event.key === Qt.Key_Return ||
-                 event.key === Qt.Key_Enter ||
-                 event.key === Qt.Key_Space)) {
-                root.showMain()
+                 event.key === Qt.Key_Enter)) {
+                loginPrompt.unlockRequested()
                 event.accepted = true
             }
         }
