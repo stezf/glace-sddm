@@ -8,7 +8,7 @@ Item {
     id: root
 
     property bool connected: true
-    property color color: "#FFFFFF"
+    property color color: "#e4e4e4"
     property real size: 40
     property int duration: 200
 

@@ -381,7 +381,7 @@ Item {
             }
         }
 
-        // Arch logo (bottom)
+        // logo (bottom)
         Item {
             width: 42; height: 42
 
@@ -417,7 +417,7 @@ Item {
                 }
 
                 Behavior on rotation {
-                    NumberAnimation { duration: 450; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: 400; easing.type: Easing.OutQuad }
                 }
 
                 MouseArea {

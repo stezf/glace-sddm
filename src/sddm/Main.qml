@@ -140,6 +140,7 @@ Rectangle {
                 id: spaceChevron
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
+
                 width: 31
                 height: 31
                 source: Qt.resolvedUrl("../quickshell/assets/icons/extra/chevron.svg")
@@ -154,7 +155,7 @@ Rectangle {
                     loops: Animation.Infinite
                     running: true
                     PauseAnimation { duration: 4004 }
-                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.23; duration: 900; easing.type: Easing.InOutQuad }
+                    PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.21; duration: 900; easing.type: Easing.InOutQuad }
                     PropertyAnimation { target: spaceChevron; property: "scale"; to: 0.95; duration: 600; easing.type: Easing.InOutQuad }
                     PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.03; duration: 600; easing.type: Easing.OutCubic }
                     PropertyAnimation { target: spaceChevron; property: "scale"; to: 1.0; duration: 600; easing.type: Easing.InOutQuad }
@@ -267,17 +268,17 @@ Rectangle {
             running: true
 
             PauseAnimation {
-                duration: 166
+                duration: 333
             }
 
             NumberAnimation {
                 target: welcomeOverlay
                 property: "opacity"
                 to: 0
-                duration: 1666
-                easing.type: Easing.OutCubic
+                duration: 2000
+                easing.type: Easing.OutQuad
             }
-
+            
             ScriptAction {
                 script: welcomeOverlay.visible = false
             }
@@ -327,14 +328,22 @@ Rectangle {
             target: spaceHint
             property: "opacity"
             to: 0
-            duration: 380
+            duration: 300
+            easing.type: Easing.InOutQuad
+        }
+
+        NumberAnimation {
+            target: spaceHint
+            property: "scale"
+            to: 0.7
+            duration: 500
             easing.type: Easing.InOutQuad
         }
 
         onStopped: {
             if (root.transitionState === "login") {
                 clockWidget.visible = true;
-                spaceHint.visible = true;
+                spaceHint.visible = false;
             }
         }
     }
@@ -406,16 +415,16 @@ Rectangle {
         NumberAnimation {
             target: loginPrompt
             property: "y"
-            to: +999
-            duration: 700
+            to: +100
+            duration: 100
             easing.type: Easing.InOutCubic
         }
 
         NumberAnimation {
             target: loginPrompt
             property: "scale"
-            to: 0.1
-            duration: 450
+            to: 0.4
+            duration: 250
             easing.type: Easing.InOutCubic
         }
 
@@ -431,7 +440,7 @@ Rectangle {
             target: clockWidget
             property: "slideOffsetY"
             to: 0
-            duration: 700
+            duration: 800
             easing.type: Easing.OutCubic
         }
 
@@ -439,7 +448,7 @@ Rectangle {
             target: clockWidget
             property: "scaleFactor"
             to: 1.0
-            duration: 950
+            duration: 1200
             easing.type: Easing.OutCubic
         }
 
@@ -447,8 +456,16 @@ Rectangle {
             target: spaceHint
             property: "opacity"
             to: 1
-            duration: 400
+            duration: 600
             easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: spaceHint
+            property: "scale"
+            to: 1
+            duration: 600
+            easing.type: Easing.InOutQuad
         }
 
         onStopped: {
@@ -457,11 +474,9 @@ Rectangle {
         }
     }
 
-    // Temporizador de inactividad: vuelve al menú principal tras 1 minuto
-    // sin interacción en la pantalla de login.
     Timer {
         id: loginIdleTimer
-        interval: 60000
+        interval: 6006
         repeat: false
         onTriggered: {
             console.log("loginIdleTimer: inactividad detectada, volviendo al main")
