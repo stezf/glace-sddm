@@ -1,4 +1,5 @@
 import QtQuick
+import com.glace.userdelegate
 
 /// Login prompt ///
 Rectangle {
@@ -13,23 +14,93 @@ Rectangle {
     height: 160
     z: 50 
 
+    property real screenHeight: parent && parent.parent ? parent.parent.height : Screen.height
+
     // Estado del usuario (vinculado a UserDelegate del plugin C++, sin XHR al bridge)
     property string userName: "User"
     property string userAvatar: ""
 
-    // Signal emitido al solicitar desbloqueo (Space / Return / Enter).
-    signal unlockRequested
-
-    // Propiedades expuestas para controlar el focus desde Main.qml
+    // Texto de contraseña expuesto para permitir el desbbloqueo desde Main.qml
+    property alias passwordText: passwordInput.text
     property alias passwordFocus: passwordInput.focus
     property alias passRect: loginPass
     property alias capsLockActive: capsLockIndicator.capsLockActive
+    property alias environmentSelector: envSelector
 
-    onUnlockRequested: {
-        console.log("loginPrompt: unlockRequested emitido")
-        console.log("  - passwordInput.text:", passwordInput.text)
-        console.log("  - loginPrompt.visible:", loginPrompt.visible)
-        console.log("  - passwordInput.focus:", passwordInput.focus)
+    // Mensaje de error de autenticación (ej. contraseña incorrecta)
+    property string errorMessage: ""
+    readonly property bool authenticating: pamAuthenticator.authenticationInProgress
+
+    // Signal emitido cuando la autenticación PAM resultó exitosa: Main.qml abre el menú principal.
+    signal unlocked
+    // Signal emitido al cancelar (Escape): Main.qml vuelve a la pantalla principal.
+    signal canceled
+    // Signal de actividad de usuario para reiniciar timers de inactividad
+    signal userActivity
+
+    function focusInput() {
+        passwordInput.forceActiveFocus()
+    }
+
+    // --- Autenticador PAM (verificación real de contraseña contra el sistema) ---
+    PamAuthenticator {
+        id: pamAuthenticator
+
+        onAuthenticationResult: (success, message) => {
+            if (success) {
+                loginPrompt.errorMessage = ""
+                passwordInput.text = ""
+                // Desbloqueo exitoso: notificar a Main.qml para volver al menú principal.
+                loginPrompt.unlocked()
+            } else {
+                loginPrompt.errorMessage = message
+                loginPrompt.shakePass()
+                // Limpiar el campo tras mostrar el error, para forzar reingreso.
+                clearPasswordTimer.restart()
+            }
+        }
+    }
+
+    Timer {
+        id: clearPasswordTimer
+        interval: 1400
+        repeat: false
+        onTriggered: {
+            passwordInput.text = ""
+            loginPrompt.errorMessage = ""
+        }
+    }
+
+    // Animación de "sacudida" ante error de autenticación.
+    property real shakeOffset: 0
+    transform: Translate { x: loginPrompt.shakeOffset }
+
+    SequentialAnimation {
+        id: shakePassAnim
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: -9; duration: 50; easing.type: Easing.OutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 9;  duration: 100; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: -9; duration: 100; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 9;  duration: 100; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 0;  duration: 50; easing.type: Easing.OutQuad }
+    }
+
+    function shakePass() {
+        if (shakePassAnim.running)
+            shakePassAnim.stop()
+        shakePassAnim.start()
+    }
+
+    /// Intenta autenticar al usuario con PAM usando la contraseña dada.
+    function attemptUnlock(password) {
+        if (pamAuthenticator.authenticationInProgress)
+            return
+        loginPrompt.errorMessage = ""
+        // El autenticador PAM marca authenticationInProgress internamente al iniciar.
+        pamAuthenticator.authenticate(loginPrompt.userName, password)
+    }
+
+    onUnlocked: {
+        console.log("loginPrompt: autenticación PAM exitosa, desbloqueando")
     }
 
     FontLoader {
@@ -45,7 +116,7 @@ Rectangle {
     Column {
         anchors.centerIn: parent
         width: 300 - 48
-        spacing: 10
+        spacing: 5
 
         // Avatar (Canvas: recorte circular bulletproof)
         Item {
@@ -141,8 +212,8 @@ Rectangle {
         Rectangle {
             id: loginPass
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(79.9 + passwordInput.length * 13, 300)
-            height: 30
+            width: Math.min(85 + passwordInput.length * 20, 330)
+            height: 32
             color: "transparent"
             radius: width / 2
             clip: true
@@ -151,8 +222,8 @@ Rectangle {
 
             Rectangle {
                 anchors.fill: parent
-                color: "#ffffff"
-                opacity: 0.2643
+                color: loginPrompt.errorMessage !== "" ? "#ff5f56" : "#ffffff"
+                opacity: loginPrompt.errorMessage !== "" ? 0.35 : 0.2643
                 radius: parent.radius
             }
 
@@ -160,28 +231,110 @@ Rectangle {
                 NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
             }
 
-            // field
-            TextInput {
-                id: passwordInput
-                anchors.left: lockIcon.right
-                anchors.leftMargin: 0
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                clip: true
-                echoMode: TextInput.Password
-                color: "#ffffff"
-                font.pixelSize: 19
-                font.family: promptFont.name
-                cursorVisible: false
-                opacity: 0.7
-                onAccepted: {
-                    console.log("loginPrompt: passwordInput.onAccepted")
-                    loginPrompt.unlockRequested()
+            ListModel {
+                id: dotsModel
+            }
+
+            property int nextDotUid: 0
+
+            // Puntos de contraseña generados con Row + Repeater vinculados a un ListModel incremental.
+            // Al usar ListModel en vez de un entero directo, solo el punto recién pulsado se crea y anima.
+            Row {
+                id: dotsRow
+                anchors.centerIn: parent
+                spacing: 5
+
+                Repeater {
+                    model: dotsModel
+
+                    Rectangle {
+                        id: passDot
+                        width: 15
+                        height: 15
+                        radius: height / 2
+                        color: "#ffffff"
+                        opacity: 0.8
+                        scale: 0
+                        transformOrigin: Item.Center
+                        clip: true
+
+                        readonly property int myUid: model.uid
+                        readonly property bool exiting: model.isExiting
+
+                        onExitingChanged: {
+                            if (exiting) {
+                                exitAnim.start()
+                            }
+                        }
+
+                        // Animación de entrada "pop-up": solo el punto recién insertado crece de 0 a 1.
+                        ParallelAnimation {
+                            running: !model.isExiting
+
+                            NumberAnimation {
+                                target: passDot
+                                property: "opacity"
+                                from: 0
+                                to: 1
+                                duration: 160
+                            }
+
+                            NumberAnimation {
+                                target: passDot
+                                property: "scale"
+                                from: 0
+                                to: 1
+                                duration: 160
+                                easing.type: Easing.InQuad
+                            }
+
+                            NumberAnimation {
+                                target: passDot
+                                property: "width"
+                                from: 0
+                                to: 15
+                                duration: 140
+                                easing.type: Easing.InQuad
+                            }
+                        }
+
+                        // Animación de salida (borrado diferido): se encoge y desvanece suavemente antes de eliminarse.
+                        ParallelAnimation {
+                            id: exitAnim
+                            NumberAnimation {
+                                target: passDot
+                                property: "scale"
+                                to: 0
+                                duration: 160
+                                easing.type: Easing.InQuad
+                            }
+                            NumberAnimation {
+                                target: passDot
+                                property: "opacity"
+                                to: 0
+                                duration: 160
+                            }
+                            NumberAnimation {
+                                target: passDot
+                                property: "width"
+                                to: 0
+                                duration: 140
+                                easing.type: Easing.InQuad
+                            }
+                            onFinished: {
+                                for (var i = 0; i < dotsModel.count; ++i) {
+                                    if (dotsModel.get(i).uid === myUid) {
+                                        dotsModel.remove(i)
+                                        break
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
-            // Ícono de candado
+            // Ícono de candado (se mantiene sobre el campo de texto transparente).
             Image {
                 id: lockIcon
                 anchors.left: parent.left
@@ -191,6 +344,90 @@ Rectangle {
                 sourceSize.width: 20
                 sourceSize.height: 20
                 opacity: 0.8
+                z: 1
+            }
+
+            // Área sensible para dar foco al campo al hacer clic en cualquier parte de loginPass.
+            MouseArea {
+                anchors.fill: parent
+                onClicked: passwordInput.forceActiveFocus()
+            }
+
+            // Campo de texto real: invisible (opacity: 0) y con el mismo área que LoginPass,
+            // para capturar la entrada de teclado mientras los puntos se encargan de la visual.
+            TextInput {
+                id: passwordInput
+                anchors.fill: parent
+                anchors.leftMargin: 26
+                anchors.rightMargin: 12
+                clip: true
+                echoMode: TextInput.Password
+                color: "#ffffff"
+                font.pixelSize: 19
+                font.family: promptFont.name
+                cursorVisible: false
+                opacity: 0
+                onTextChanged: {
+                    var target = passwordInput.text.length
+                    if (target === 0) {
+                        dotsModel.clear()
+                        return
+                    }
+
+                    // Contar cuántos puntos activos (no en animación de salida) hay actualmente
+                    var activeCount = 0
+                    for (var i = 0; i < dotsModel.count; ++i) {
+                        if (!dotsModel.get(i).isExiting)
+                            activeCount++
+                    }
+
+                    if (target > activeCount) {
+                        var toAdd = target - activeCount
+                        for (var a = 0; a < toAdd; ++a) {
+                            loginPass.nextDotUid++
+                            dotsModel.append({ "uid": loginPass.nextDotUid, "isExiting": false })
+                        }
+                    } else if (target < activeCount) {
+                        var toRemove = activeCount - target
+                        // Marcar de atrás hacia adelante para iniciar la animación de salida
+                        for (var r = dotsModel.count - 1; r >= 0 && toRemove > 0; --r) {
+                            if (!dotsModel.get(r).isExiting) {
+                                dotsModel.setProperty(r, "isExiting", true)
+                                toRemove--
+                            }
+                        }
+                    }
+                }
+                onAccepted: {
+                    console.log("loginPrompt: passwordInput.onAccepted")
+                    loginPrompt.attemptUnlock(passwordInput.text)
+                }
+                Keys.onPressed: (event) => {
+                    loginPrompt.userActivity()
+                    if (event.key === Qt.Key_CapsLock) {
+                        loginPrompt.capsLockActive = !loginPrompt.capsLockActive
+                        event.accepted = true
+                    }
+                }
+                Keys.onEscapePressed: (event) => {
+                    loginPrompt.canceled()
+                    event.accepted = true
+                }
+            }
+        }
+
+        // Mensaje de error de autenticación (se muestra debajo del campo).
+        Text {
+            id: errorText
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: loginPass.y + loginPass.height + 4
+            text: loginPrompt.errorMessage
+            color: "#ff5f56"
+            opacity: loginPrompt.errorMessage !== "" ? 1 : 0
+            font.pixelSize: 12
+            font.family: promptFont.name
+            Behavior on opacity {
+                NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
             }
         }
 
@@ -207,7 +444,7 @@ Rectangle {
                 text: "Caps Lock"
                 color: "#ffacaa"
                 font.pixelSize: 14
-                font.family: promptFont
+                font.family: promptFont.name
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: capsLockIndicator.capsLockActive ? 0.7 : 0
                 y: capsLockIndicator.capsLockActive ? -8 : -14
@@ -220,5 +457,12 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // Selector del entorno gráfico: posicionado en la parte inferior de la pantalla (en la misma posición que spaceHint)
+    EnvironmentSelector {
+        id: envSelector
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (loginPrompt.screenHeight - 72 - height) - (loginPrompt.parent ? loginPrompt.parent.y : 0) - loginPrompt.y
     }
 }

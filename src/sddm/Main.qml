@@ -36,6 +36,10 @@ Rectangle {
 
         // Iniciar el temporizador de inactividad al abrir el login
         loginIdleTimer.restart();
+
+        // Transferir foco al campo de contraseña para empezar a escribir
+        loginPrompt.passwordFocus = true;
+        loginPrompt.focusInput();
     }
 
     function showMain() {
@@ -53,7 +57,7 @@ Rectangle {
         loginPrompt.passwordFocus = false;
 
         // Restaurar el foco del teclado al keyScope para que Space funcione de nuevo
-        keyScope.focus = true;
+        keyScope.forceActiveFocus();
 
         // Detener el temporizador de inactividad al salir del login
         loginIdleTimer.stop();
@@ -241,7 +245,7 @@ Rectangle {
     Item {
         id: loginPromptContainer
         width: 300
-        height: 160
+        height: 100
         anchors.centerIn: parent
 
         UserDelegate {
@@ -253,6 +257,20 @@ Rectangle {
             visible: false
             userName: userDelegate.name || "User"
             userAvatar: userDelegate.icon || ""
+        }
+
+        // Conexiones de señales del login prompt
+        Connections {
+            target: loginPrompt
+            function onUnlocked() {
+                root.showMain()
+            }
+            function onCanceled() {
+                root.showMain()
+            }
+            function onUserActivity() {
+                loginIdleTimer.restart()
+            }
         }
     }
 
@@ -476,7 +494,7 @@ Rectangle {
 
     Timer {
         id: loginIdleTimer
-        interval: 6006
+        interval: 60006
         repeat: false
         onTriggered: {
             console.log("loginIdleTimer: inactividad detectada, volviendo al main")
@@ -508,6 +526,13 @@ Rectangle {
                 return
             }
 
+            // Escape cierra el login si está visible
+            if (loginPrompt.visible && event.key === Qt.Key_Escape) {
+                root.showMain()
+                event.accepted = true
+                return
+            }
+
             if (!loginPrompt.visible &&
                 (event.key === Qt.Key_Space)) {
 
@@ -519,7 +544,7 @@ Rectangle {
             } else if (loginPrompt.visible &&
                 (event.key === Qt.Key_Return ||
                  event.key === Qt.Key_Enter)) {
-                loginPrompt.unlockRequested()
+                loginPrompt.attemptUnlock(loginPrompt.passwordText)
                 event.accepted = true
             }
         }
