@@ -381,7 +381,7 @@ Item {
             }
         }
 
-        // Arch logo (bottom)
+        // logo (bottom)
         Item {
             width: 42; height: 42
 
@@ -412,12 +412,12 @@ Item {
 
                 SequentialAnimation {
                     id: pulseArch
-                    PropertyAnimation { target: archVisual; property: "scale"; to: 0.92; duration: 50; easing.type: Easing.OutQuad }
-                    PropertyAnimation { target: archVisual; property: "scale"; to: 1.0; duration: 70; easing.type: Easing.OutCubic }
+                    PropertyAnimation { target: archVisual; property: "scale"; to: 0.911; duration: 150; easing.type: Easing.OutQuad }
+                    PropertyAnimation { target: archVisual; property: "scale"; to: 1.0; duration: 225; easing.type: Easing.OutCubic }
                 }
 
                 Behavior on rotation {
-                    NumberAnimation { duration: 320; easing.type: Easing.OutBack }
+                    NumberAnimation { duration: 400; easing.type: Easing.OutQuad }
                 }
 
                 MouseArea {
@@ -465,8 +465,8 @@ Item {
 
         SequentialAnimation {
             id: pulseIcon
-            PropertyAnimation { target: dockIconRoot; property: "scale"; to: 0.92; duration: 80; easing.type: Easing.OutQuad }
-            PropertyAnimation { target: dockIconRoot; property: "scale"; to: 1.0; duration: 120; easing.type: Easing.OutCubic }
+            PropertyAnimation { target: dockIconRoot; property: "scale"; to: 0.90; duration: 200; easing.type: Easing.OutQuad }
+            PropertyAnimation { target: dockIconRoot; property: "scale"; to: 1.0; duration: 300; easing.type: Easing.OutCubic }
         }
 
         MouseArea {

@@ -132,6 +132,7 @@ Rectangle {
             y: avatarRoot.y + avatarRoot.height + 5
             text: loginPrompt.userName
             color: "#FFFFFF"
+            opacity: 0.7
             font.family: promptFont.name
             font.pixelSize: 24
             font.weight: Font.DemiBold
@@ -140,14 +141,20 @@ Rectangle {
         Rectangle {
             id: loginPass
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(80 + passwordInput.length * 15, 300)
+            width: Math.min(79.9 + passwordInput.length * 13, 300)
             height: 30
-            color: "#FFFFFF"
-            opacity: 0.5
-            radius: 13
+            color: "transparent"
+            radius: width / 2
             clip: true
             anchors.leftMargin: 9
             anchors.rightMargin: 11
+
+            Rectangle {
+                anchors.fill: parent
+                color: "#ffffff"
+                opacity: 0.2643
+                radius: parent.radius
+            }
 
             Behavior on width {
                 NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
@@ -159,14 +166,15 @@ Rectangle {
                 anchors.left: lockIcon.right
                 anchors.leftMargin: 0
                 anchors.right: parent.right
-                anchors.rightMargin: 4
+                anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 echoMode: TextInput.Password
                 color: "#ffffff"
-                font.pixelSize: 20
+                font.pixelSize: 19
                 font.family: promptFont.name
                 cursorVisible: false
+                opacity: 0.7
                 onAccepted: {
                     console.log("loginPrompt: passwordInput.onAccepted")
                     loginPrompt.unlockRequested()
@@ -177,11 +185,12 @@ Rectangle {
             Image {
                 id: lockIcon
                 anchors.left: parent.left
-                anchors.margins: 4
+                anchors.margins: 5
                 anchors.verticalCenter: parent.verticalCenter
                 source: loginPrompt.iconLock
                 sourceSize.width: 20
                 sourceSize.height: 20
+                opacity: 0.8
             }
         }
 
@@ -197,16 +206,17 @@ Rectangle {
                 id: capsLockText
                 text: "Caps Lock"
                 color: "#ffacaa"
-                font.pixelSize: 12
+                font.pixelSize: 14
+                font.family: promptFont
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: capsLockIndicator.capsLockActive ? 0.7 : 0
                 y: capsLockIndicator.capsLockActive ? -8 : -14
 
                 Behavior on opacity {
-                    NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+                    NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
                 }
                 Behavior on y {
-                    NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+                    NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
                 }
             }
         }
