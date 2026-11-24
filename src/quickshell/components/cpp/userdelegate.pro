@@ -6,11 +6,8 @@ TEMPLATE = lib
 CONFIG += plugin
 
 SOURCES += userdelegate.cpp \
-           qmlplugin.cpp \
-           pamauthenticator.cpp
+           qmlplugin.cpp
 
 HEADERS += userdelegate.h \
-           qmlplugin.h \
-           pamauthenticator.h
+           qmlplugin.h
 
-LIBS += -lpam -lpam_misc

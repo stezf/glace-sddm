@@ -29,9 +29,11 @@ Rectangle {
 
     // Mensaje de error de autenticación (ej. contraseña incorrecta)
     property string errorMessage: ""
-    readonly property bool authenticating: pamAuthenticator.authenticationInProgress
+    property bool authenticating: false
 
-    // Signal emitido cuando la autenticación PAM resultó exitosa: Main.qml abre el menú principal.
+    // Signal emitido para solicitar el inicio de sesión a SDDM a través de Main.qml
+    signal loginRequested(string username, string password, int sessionIndex)
+    // Signal emitido cuando el inicio de sesión fue exitoso
     signal unlocked
     // Signal emitido al cancelar (Escape): Main.qml vuelve a la pantalla principal.
     signal canceled
@@ -42,23 +44,22 @@ Rectangle {
         passwordInput.forceActiveFocus()
     }
 
-    // --- Autenticador PAM (verificación real de contraseña contra el sistema) ---
-    PamAuthenticator {
-        id: pamAuthenticator
+    /// Notifica falla de autenticación desde el demonio SDDM
+    function notifyLoginFailed(message) {
+        authTimeoutTimer.stop()
+        authenticating = false
+        errorMessage = message || "Contraseña incorrecta"
+        shakePass()
+        clearPasswordTimer.restart()
+    }
 
-        onAuthenticationResult: (success, message) => {
-            if (success) {
-                loginPrompt.errorMessage = ""
-                passwordInput.text = ""
-                // Desbloqueo exitoso: notificar a Main.qml para volver al menú principal.
-                loginPrompt.unlocked()
-            } else {
-                loginPrompt.errorMessage = message
-                loginPrompt.shakePass()
-                // Limpiar el campo tras mostrar el error, para forzar reingreso.
-                clearPasswordTimer.restart()
-            }
-        }
+    /// Notifica éxito de autenticación desde el demonio SDDM
+    function notifyLoginSucceeded() {
+        authTimeoutTimer.stop()
+        authenticating = false
+        errorMessage = ""
+        passwordInput.text = ""
+        loginPrompt.unlocked()
     }
 
     Timer {
@@ -68,6 +69,19 @@ Rectangle {
         onTriggered: {
             passwordInput.text = ""
             loginPrompt.errorMessage = ""
+        }
+    }
+
+    // Temporizador de seguridad para evitar que el estado quede bloqueado si el demonio no responde
+    Timer {
+        id: authTimeoutTimer
+        interval: 6000
+        repeat: false
+        onTriggered: {
+            if (loginPrompt.authenticating) {
+                console.warn("loginPrompt: tiempo de espera de autenticación agotado")
+                loginPrompt.notifyLoginFailed("Tiempo de espera agotado")
+            }
         }
     }
 
@@ -90,17 +104,19 @@ Rectangle {
         shakePassAnim.start()
     }
 
-    /// Intenta autenticar al usuario con PAM usando la contraseña dada.
+    /// Intenta iniciar sesión a través del demonio SDDM
     function attemptUnlock(password) {
-        if (pamAuthenticator.authenticationInProgress)
+        if (authenticating)
             return
         loginPrompt.errorMessage = ""
-        // El autenticador PAM marca authenticationInProgress internamente al iniciar.
-        pamAuthenticator.authenticate(loginPrompt.userName, password)
+        authenticating = true
+        authTimeoutTimer.restart()
+        var sessionIndex = envSelector ? envSelector.currentIndex : 0
+        loginPrompt.loginRequested(loginPrompt.userName, password, sessionIndex)
     }
 
     onUnlocked: {
-        console.log("loginPrompt: autenticación PAM exitosa, desbloqueando")
+        console.log("loginPrompt: inicio de sesión exitoso")
     }
 
     FontLoader {
@@ -406,6 +422,8 @@ Rectangle {
                     loginPrompt.userActivity()
                     if (event.key === Qt.Key_CapsLock) {
                         loginPrompt.capsLockActive = !loginPrompt.capsLockActive
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         event.accepted = true
                     }
                 }

@@ -20,14 +20,17 @@ Rectangle {
         source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
     }
 
-    /// Opciones de entorno gráfico disponibles (versión base).
-    property var options: ["Wayland"]
+    /// Opciones de entorno gráfico disponibles por defecto (fallback).
+    property var fallbackOptions: ["Wayland"]
+
+    /// Detecta si SDDM expone sessionModel con sesiones disponibles.
+    readonly property bool hasSessionModel: typeof sessionModel !== "undefined" && sessionModel !== null && (sessionModel.rowCount ? sessionModel.rowCount() > 0 : (sessionModel.count ? sessionModel.count > 0 : false))
+
+    /// Total de sesiones disponibles.
+    readonly property int itemCount: hasSessionModel ? (sessionModel.rowCount ? sessionModel.rowCount() : sessionModel.count) : fallbackOptions.length
 
     /// Índice de la opción actualmente seleccionada.
-    property int currentIndex: 0
-
-    /// Texto de la opción seleccionada (útil para enlazar desde Main.qml).
-    readonly property string currentOption: options[currentIndex]
+    property int currentIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex !== undefined) ? sessionModel.lastIndex : 0
 
     /// Señal emitida cuando el usuario selecciona una opción distinta.
     signal optionSelected()
@@ -39,13 +42,13 @@ Rectangle {
         spacing: 5
 
         Repeater {
-            model: environmentSelector.options
+            model: environmentSelector.hasSessionModel ? sessionModel : environmentSelector.fallbackOptions
 
             Rectangle {
                 id: optionButton
                 // Ancho equitativo: resto del espacio dividido entre las opciones.
-                width: (environmentSelector.width - 10 - 5 * (environmentSelector.options.length - 1))
-                       / environmentSelector.options.length
+                width: (environmentSelector.width - 10 - 5 * Math.max(0, environmentSelector.itemCount - 1))
+                       / Math.max(1, environmentSelector.itemCount)
                 height: environmentSelector.height - 10
                 radius: height / 2
                 opacity: 0.5
@@ -54,7 +57,7 @@ Rectangle {
                 border.width: 1
 
                 Text {
-                    text: modelData
+                    text: (typeof name !== "undefined" && name !== "") ? name : (typeof modelData !== "undefined" ? modelData : "")
                     color: index === environmentSelector.currentIndex ? "#000000" : "#ffffff"
                     opacity: index === environmentSelector.currentIndex ? 1 : 0.7
                     font.pixelSize: 12
@@ -72,7 +75,7 @@ Rectangle {
                         if (index !== environmentSelector.currentIndex) {
                             environmentSelector.currentIndex = index
                             environmentSelector.optionSelected()
-                            console.log("EnvironmentSelector: entorno cambiado a", modelData)
+                            console.log("EnvironmentSelector: entorno cambiado a índice", index)
                         }
                     }
                 }
@@ -98,6 +101,6 @@ Rectangle {
         id: entryAnim
         running: true
         NumberAnimation { target: environmentSelector; property: "opacity"; from: 0; to: 1; duration: 400; easing.type: Easing.OutQuad }
-        NumberAnimation { target: environmentSelector; property: "scale"; from: 0.85; to: 1; duration: 400; easing.type: Easing.OutQuad }
+        NumberAnimation { target: environmentSelector; property: "scale"; from: 1; to: 1; duration: 400; easing.type: Easing.OutQuad }
     }
 }
