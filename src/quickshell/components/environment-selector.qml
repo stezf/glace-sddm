@@ -29,8 +29,13 @@ Rectangle {
     /// Total de sesiones disponibles.
     readonly property int itemCount: hasSessionModel ? (sessionModel.rowCount ? sessionModel.rowCount() : sessionModel.count) : fallbackOptions.length
 
-    /// Índice de la opción actualmente seleccionada.
-    property int currentIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex !== undefined) ? sessionModel.lastIndex : 0
+    /// Índice de la opción actualmente seleccionada (UI). Siempre ≥ 0.
+    property int currentIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
+
+    /// Índice de sesión válido para pasar a sddm.login(). Retorna -1 si no hay
+    /// sesión previa válida (lastIndex < 0 o sin sessionModel), para evitar
+    /// intentar loguear con un índice de sesión inexistente.
+    readonly property int validSessionIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : -1
 
     /// Señal emitida cuando el usuario selecciona una opción distinta.
     signal optionSelected()

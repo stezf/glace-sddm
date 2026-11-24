@@ -12,6 +12,12 @@ Rectangle {
     // first time the login view opens, and does not come back afterwards.
     property bool hintDismissed: false
 
+    /// En modo test (sin demonio SDDM real) el SO no destruye el greeter tras
+    /// loginSucceeded(), por lo que evitamos quedarnos bloqueados: solo
+    /// notificamos el éxito y seguimos interactuando. En producción real el
+    /// SO transfiere la pantalla a la sesión gráfica y destruye el proceso.
+    readonly property bool testMode: typeof sddm === "undefined"
+
     function showLoginPrompt() {
         transitionState = "login";
         fadeToMain.stop();
@@ -105,6 +111,12 @@ Rectangle {
         function onLoginSucceeded() {
             console.log("SDDM: onLoginSucceeded recibido del demonio")
             loginPrompt.notifyLoginSucceeded()
+            // En modo test no hay SO que destruya el greeter tras loginSucceeded(),
+            // así que evitamos bloquearnos: simplemente notificamos y seguimos
+            // interactuando (simulando la transferencia a la sesión gráfica).
+            if (root.testMode) {
+                console.log("Main.qml: modo test — greeter no destruido (flujo simulado de loginSucceeded)")
+            }
         }
 
         function onInformationMessage(message) {
@@ -290,7 +302,7 @@ Rectangle {
         GlaceComponent.LoginPrompt {
             id: loginPrompt
             visible: false
-            userName: (typeof userModel !== "undefined" && userModel && userModel.lastUser) ? userModel.lastUser : (userDelegate.name || "User")
+            userName: (typeof userModel !== "undefined" && userModel && userModel.lastUser) ? userModel.lastUser : (userDelegate.name || "")
             userAvatar: userDelegate.icon || ""
 
             onLoginRequested: (username, password, sessionIndex) => {

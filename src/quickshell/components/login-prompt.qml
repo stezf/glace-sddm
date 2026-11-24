@@ -17,7 +17,11 @@ Rectangle {
     property real screenHeight: parent && parent.parent ? parent.parent.height : Screen.height
 
     // Estado del usuario (vinculado a UserDelegate del plugin C++, sin XHR al bridge)
-    property string userName: "User"
+    /// userName nunca debe ser un literal inventado como "User": si no hay
+    /// usuario previo (primera instalación) se queda vacío para que el login
+    /// falle de forma controlada en lugar de intentar autenticar a un usuario
+    /// que no existe en el sistema.
+    property string userName: ""
     property string userAvatar: ""
 
     // Texto de contraseña expuesto para permitir el desbbloqueo desde Main.qml
@@ -108,10 +112,22 @@ Rectangle {
     function attemptUnlock(password) {
         if (authenticating)
             return
+        // sessionIndex debe ser ≥ 0 (validSessionIndex retorna -1 si no hay
+        // sesión previa válida). Nunca pasamos un índice inválido a SDDM.
+        var sessionIndex = envSelector ? envSelector.validSessionIndex : -1
+        if (sessionIndex < 0) {
+            loginPrompt.notifyLoginFailed("No hay sesión disponible")
+            return
+        }
+        // userName no debe ser un literal inventado ("User"); si está vacío
+        // no intentamos login contra PAM con un usuario inexistente.
+        if (!loginPrompt.userName || loginPrompt.userName.trim() === "") {
+            loginPrompt.notifyLoginFailed("Usuario no disponible")
+            return
+        }
         loginPrompt.errorMessage = ""
         authenticating = true
         authTimeoutTimer.restart()
-        var sessionIndex = envSelector ? envSelector.currentIndex : 0
         loginPrompt.loginRequested(loginPrompt.userName, password, sessionIndex)
     }
 
@@ -424,6 +440,7 @@ Rectangle {
                         loginPrompt.capsLockActive = !loginPrompt.capsLockActive
                         event.accepted = true
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        loginPrompt.attemptUnlock(passwordInput.text)
                         event.accepted = true
                     }
                 }

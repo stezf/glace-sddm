@@ -417,7 +417,7 @@ Item {
                 }
 
                 Behavior on rotation {
-                    NumberAnimation { duration: 400; easing.type: Easing.OutQuad }
+                    NumberAnimation { duration: 600; easing.type: Easing.InOutBack }
                 }
 
                 MouseArea {
