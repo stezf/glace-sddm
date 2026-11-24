@@ -66,6 +66,21 @@ Rectangle {
     readonly property string bridgeUrl: "http://127.0.0.1:18765"
 
     function performPowerAction(action) {
+        // 1. Intentar la API nativa de SDDM si está disponible
+        if (typeof sddm !== "undefined" && sddm !== null) {
+            if (action === "power" && sddm.canPowerOff) {
+                sddm.powerOff()
+                return
+            } else if (action === "restart" && sddm.canReboot) {
+                sddm.reboot()
+                return
+            } else if (action === "suspend" && sddm.canSuspend) {
+                sddm.suspend()
+                return
+            }
+        }
+
+        // 2. Fallback al daemon/bridge local si SDDM no está disponible o la acción nativa no está habilitada
         var xhr = new XMLHttpRequest()
         xhr.open("POST", bridgeUrl + "/power", true)
         xhr.setRequestHeader("Content-Type", "application/json")
@@ -76,6 +91,26 @@ Rectangle {
                 console.warn("Power Action Failed:", action, xhr.responseText || xhr.status)
         }
         xhr.send(JSON.stringify({ "action": action }))
+    }
+
+    // Integración nativa con el demonio SDDM
+    Connections {
+        target: typeof sddm !== "undefined" ? sddm : null
+
+        function onLoginFailed() {
+            console.log("SDDM: onLoginFailed recibido del demonio")
+            loginPrompt.notifyLoginFailed("Contraseña incorrecta")
+        }
+
+        function onLoginSucceeded() {
+            console.log("SDDM: onLoginSucceeded recibido del demonio")
+            loginPrompt.notifyLoginSucceeded()
+        }
+
+        function onInformationMessage(message) {
+            console.log("SDDM: onInformationMessage recibido:", message)
+            loginPrompt.errorMessage = message
+        }
     }
 
     width: Screen.width
@@ -255,22 +290,21 @@ Rectangle {
         GlaceComponent.LoginPrompt {
             id: loginPrompt
             visible: false
-            userName: userDelegate.name || "User"
+            userName: (typeof userModel !== "undefined" && userModel && userModel.lastUser) ? userModel.lastUser : (userDelegate.name || "User")
             userAvatar: userDelegate.icon || ""
-        }
 
-        // Conexiones de señales del login prompt
-        Connections {
-            target: loginPrompt
-            function onUnlocked() {
-                root.showMain()
+            onLoginRequested: (username, password, sessionIndex) => {
+                if (typeof sddm !== "undefined" && sddm !== null) {
+                    console.log("Main.qml: solicitando login a SDDM para", username, "con sesión:", sessionIndex)
+                    sddm.login(username, password, sessionIndex)
+                } else {
+                    console.warn("Main.qml: SDDM global no disponible (modo standalone/test)")
+                    loginPrompt.notifyLoginFailed("SDDM no disponible")
+                }
             }
-            function onCanceled() {
-                root.showMain()
-            }
-            function onUserActivity() {
-                loginIdleTimer.restart()
-            }
+            onUnlocked: root.showMain()
+            onCanceled: root.showMain()
+            onUserActivity: loginIdleTimer.restart()
         }
     }
 
@@ -541,7 +575,7 @@ Rectangle {
                  event.accepted = true
                  return
 
-            } else if (loginPrompt.visible &&
+            } else if (loginPrompt.visible && !loginPrompt.passwordFocus &&
                 (event.key === Qt.Key_Return ||
                  event.key === Qt.Key_Enter)) {
                 loginPrompt.attemptUnlock(loginPrompt.passwordText)

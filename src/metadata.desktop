@@ -2,6 +2,7 @@
 Name=glace-sddm
 Comment=Glace SDDM Theme
 Icon=glace
+QtVersion=6
 X-Plasma-Api=declarativescript
 X-Plasma-MainScript=sddm/Main.qml
 
@@ -18,3 +19,4 @@ Screenshot=https://raw.githubusercontent.com/stezf/glace-sddm/master/docs/screen
 MainScript=sddm/Main.qml
 ConfigFile=theme.conf
 Theme-Id=glace-sddm
+QtVersion=6
