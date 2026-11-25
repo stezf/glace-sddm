@@ -332,14 +332,14 @@ Rectangle {
             running: true
 
             PauseAnimation {
-                duration: 333
+                duration: 100
             }
 
             NumberAnimation {
                 target: welcomeOverlay
                 property: "opacity"
                 to: 0
-                duration: 2000
+                duration: 1000
                 easing.type: Easing.OutQuad
             }
             
