@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import com.glace.userdelegate
 
 /// Login prompt ///
@@ -68,7 +69,7 @@ Rectangle {
 
     Timer {
         id: clearPasswordTimer
-        interval: 1400
+        interval: 2500
         repeat: false
         onTriggered: {
             passwordInput.text = ""
@@ -79,7 +80,7 @@ Rectangle {
     // Temporizador de seguridad para evitar que el estado quede bloqueado si el demonio no responde
     Timer {
         id: authTimeoutTimer
-        interval: 6000
+        interval: 7007
         repeat: false
         onTriggered: {
             if (loginPrompt.authenticating) {
@@ -89,17 +90,16 @@ Rectangle {
         }
     }
 
-    // Animación de "sacudida" ante error de autenticación.
     property real shakeOffset: 0
-    transform: Translate { x: loginPrompt.shakeOffset }
-
+   
     SequentialAnimation {
         id: shakePassAnim
-        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: -9; duration: 50; easing.type: Easing.OutQuad }
-        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 9;  duration: 100; easing.type: Easing.InOutQuad }
-        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: -9; duration: 100; easing.type: Easing.InOutQuad }
-        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 9;  duration: 100; easing.type: Easing.InOutQuad }
-        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 0;  duration: 50; easing.type: Easing.OutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: -9; duration: 60; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 8;  duration: 80; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: -7; duration: 100; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 6.5;  duration: 120; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: -5.8;  duration: 140; easing.type: Easing.InOutQuad }
+        PropertyAnimation { target: loginPrompt; property: "shakeOffset"; to: 0;  duration: 165; easing.type: Easing.InOutQuad }
     }
 
     function shakePass() {
@@ -135,6 +135,8 @@ Rectangle {
         console.log("loginPrompt: inicio de sesión exitoso")
     }
 
+
+
     FontLoader {
         id: promptFont
         source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
@@ -144,6 +146,9 @@ Rectangle {
         id: promptBodyFont
         source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
     }
+
+
+
 
     Column {
         anchors.centerIn: parent
@@ -156,6 +161,7 @@ Rectangle {
             width: 96
             height: 96
             anchors.horizontalCenter: parent.horizontalCenter
+            transform: Translate { x: loginPrompt.shakeOffset }
 
             // Imagen fuente: invisible, se carga de forma asíncrona.
             Image {
@@ -195,7 +201,7 @@ Rectangle {
                         ctx.arc(cx, cy, r, 0, 2 * Math.PI)
                         ctx.fill()
                         ctx.fillStyle = "#ffffff"
-                        ctx.font = "bold 32px " + (promptFont.name || "sans-serif")
+                        ctx.font = "bold 480px " + (promptFont.name)
                         ctx.textAlign = "center"
                         ctx.textBaseline = "middle"
                         ctx.fillText(loginPrompt.userName.charAt(0).toUpperCase(), cx, cy)
@@ -232,13 +238,14 @@ Rectangle {
         Text {
             id: userNameText
             anchors.horizontalCenter: parent.horizontalCenter
-            y: avatarRoot.y + avatarRoot.height + 5
             text: loginPrompt.userName
             color: "#FFFFFF"
-            opacity: 0.7
+            opacity: 0.82
             font.family: promptFont.name
             font.pixelSize: 24
             font.weight: Font.DemiBold
+
+            transform: Translate { x: loginPrompt.shakeOffset }
         }
 
         Rectangle {
@@ -252,10 +259,13 @@ Rectangle {
             anchors.leftMargin: 9
             anchors.rightMargin: 11
 
+            property real shakeOffset: 0
+            transform: Translate { x: loginPrompt.shakeOffset }
+
             Rectangle {
                 anchors.fill: parent
-                color: loginPrompt.errorMessage !== "" ? "#ff5f56" : "#ffffff"
-                opacity: loginPrompt.errorMessage !== "" ? 0.35 : 0.2643
+                color: "#ffffff"
+                opacity: loginPrompt.errorMessage !== "" ? 0.4 : 0.365
                 radius: parent.radius
             }
 
@@ -455,15 +465,22 @@ Rectangle {
         Text {
             id: errorText
             anchors.horizontalCenter: parent.horizontalCenter
-            y: loginPass.y + loginPass.height + 4
             text: loginPrompt.errorMessage
-            color: "#ff5f56"
+            color: "#ff6d65"
             opacity: loginPrompt.errorMessage !== "" ? 1 : 0
+            scale: loginPrompt.errorMessage !== "" ? 1 : 0
             font.pixelSize: 12
             font.family: promptFont.name
+
             Behavior on opacity {
-                NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+                NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
             }
+
+            Behavior on scale {
+                NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
+            }
+
+            transform: Translate { x: loginPrompt.shakeOffset }
         }
 
         // Indicador de Caps Lock
@@ -482,7 +499,7 @@ Rectangle {
                 font.family: promptFont.name
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: capsLockIndicator.capsLockActive ? 0.7 : 0
-                y: capsLockIndicator.capsLockActive ? -8 : -14
+                y: capsLockIndicator.capsLockActive ? 0 : -3
 
                 Behavior on opacity {
                     NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
@@ -498,6 +515,6 @@ Rectangle {
     EnvironmentSelector {
         id: envSelector
         anchors.horizontalCenter: parent.horizontalCenter
-        y: (loginPrompt.screenHeight - 72 - height) - (loginPrompt.parent ? loginPrompt.parent.y : 0) - loginPrompt.y
+        y: (loginPrompt.screenHeight - -25 - height) - (loginPrompt.parent ? loginPrompt.parent.y : 0) - loginPrompt.y
     }
 }
