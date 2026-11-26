@@ -1,4 +1,4 @@
-import QtQuick 2.15
+import QtQuick
 
 /// Selector del entorno gráfico (carrusel vertical).
 /// Muestra la sesión enfocada centrada (scale 1.0, opacity 1) y, justo debajo,
@@ -18,7 +18,7 @@ Rectangle {
     }
 
     /// Opciones de entorno gráfico disponibles por defecto (fallback).
-    property var fallbackOptions: ["i3", "Niri", "KDE Plasma", "hyprland", "MangoWM"]
+    property var fallbackOptions: ["1", "2", "3", "4", "5"]
 
     /// Detecta si SDDM expone sessionModel con sesiones disponibles.
     readonly property bool hasSessionModel: typeof sessionModel !== "undefined" && sessionModel !== null && (sessionModel.rowCount ? sessionModel.rowCount() > 0 : (sessionModel.count ? sessionModel.count > 0 : false))
@@ -53,7 +53,7 @@ Rectangle {
         clip: true
 
         Repeater {
-            model:/* environmentSelector.hasSessionModel ? sessionModel :*/ environmentSelector.fallbackOptions
+            model: environmentSelector.hasSessionModel ? sessionModel : environmentSelector.fallbackOptions
 
             Rectangle {
                 id: envItem
