@@ -297,6 +297,7 @@ Rectangle {
 
         UserDelegate {
             id: userDelegate
+            userName: (typeof userModel !== "undefined" && userModel && userModel.lastUser) ? userModel.lastUser : ""
         }
 
         GlaceComponent.LoginPrompt {
@@ -469,34 +470,10 @@ Rectangle {
         }
 
         NumberAnimation {
-            target: loginPrompt
-            property: "opacity"
-            to: 0
-            duration: 600
-            easing.type: Easing.OutCubic
-        }
-
-        NumberAnimation {
-            target: loginPrompt
-            property: "y"
-            to: +100
-            duration: 100
-            easing.type: Easing.InOutCubic
-        }
-
-        NumberAnimation {
-            target: loginPrompt
-            property: "scale"
-            to: 0.4
-            duration: 250
-            easing.type: Easing.InOutCubic
-        }
-
-        NumberAnimation {
             target: backdropBlur
             property: "amount"
             to: 0
-            duration: 450
+            duration: 850
             easing.type: Easing.OutCubic
         }
 
@@ -520,7 +497,7 @@ Rectangle {
             target: spaceHint
             property: "opacity"
             to: 1
-            duration: 600
+            duration: 800
             easing.type: Easing.OutCubic
         }
 
@@ -528,7 +505,7 @@ Rectangle {
             target: spaceHint
             property: "scale"
             to: 1
-            duration: 600
+            duration: 800
             easing.type: Easing.InOutQuad
         }
 
