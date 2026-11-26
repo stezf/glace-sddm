@@ -10,7 +10,6 @@ use tower_http::cors::{Any, CorsLayer};
 use crate::battery::get_battery;
 use crate::network::get_network_state;
 use crate::power::{execute_power_action, PowerAction};
-use crate::user::get_user_state;
 
 #[derive(Serialize)]
 struct BatteryResponse {
@@ -25,12 +24,6 @@ struct BatteryResponse {
 struct NetworkResponse {
     wifi: crate::network::WifiState,
     ethernet: crate::network::EthernetState,
-}
-
-#[derive(Serialize)]
-struct UserResponse {
-    username: String,
-    avatar: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -68,14 +61,6 @@ async fn handle_network() -> Json<NetworkResponse> {
     })
 }
 
-async fn handle_user() -> Json<UserResponse> {
-    let u = get_user_state();
-    Json(UserResponse {
-        username: u.username,
-        avatar: u.avatar,
-    })
-}
-
 async fn handle_power(Json(payload): Json<PowerRequest>) -> Result<Json<PowerResponse>, (StatusCode, Json<ErrorResponse>)> {
     let action = match payload.action.as_str() {
         "poweroff" | "power" => PowerAction::Poweroff,
@@ -108,7 +93,6 @@ pub fn router() -> Router {
     Router::new()
         .route("/battery", get(handle_battery))
         .route("/network", get(handle_network))
-        .route("/user", get(handle_user))
         .route("/power", post(handle_power))
         .layer(
             CorsLayer::new()

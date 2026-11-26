@@ -6,7 +6,7 @@ Item {
 
     // Ships with the repository. Replace it, or point wallpaperSource at any
     // image, to change the backdrop.
-    property url wallpaperSource: Qt.resolvedUrl("../../Wallpapers/wallpaper.jpg")
+    property url wallpaperSource: Qt.resolvedUrl("../../Wallpapers/wallpaper.jpeg")
 
     // Fallback backdrop. The repository only tracks a single compressed
     // wallpaper, so if a user points wallpaperSource at a missing file the
