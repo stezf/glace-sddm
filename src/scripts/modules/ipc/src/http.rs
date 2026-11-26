@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use tower_http::cors::{Any, CorsLayer};
 
 use crate::battery::get_battery;
-use crate::network::get_network_state;
+use crate::network::{get_network_state, toggle_ethernet, toggle_wifi};
 use crate::power::{execute_power_action, PowerAction};
 
 #[derive(Serialize)]
@@ -28,6 +28,11 @@ struct NetworkResponse {
 
 #[derive(Deserialize)]
 struct PowerRequest {
+    action: String,
+}
+
+#[derive(Deserialize)]
+struct NetworkActionRequest {
     action: String,
 }
 
@@ -61,6 +66,43 @@ async fn handle_network() -> Json<NetworkResponse> {
     })
 }
 
+async fn handle_network_post(
+    Json(payload): Json<NetworkActionRequest>,
+) -> Result<Json<NetworkResponse>, (StatusCode, Json<ErrorResponse>)> {
+    match payload.action.as_str() {
+        "toggleWifi" => {
+            if let Err(e) = toggle_wifi().await {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(ErrorResponse { error: e }),
+                ));
+            }
+        }
+        "toggleEthernet" => {
+            if let Err(e) = toggle_ethernet().await {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(ErrorResponse { error: e }),
+                ));
+            }
+        }
+        other => {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse {
+                    error: format!("unsupported network action: {other}"),
+                }),
+            ));
+        }
+    }
+
+    let n = get_network_state().await;
+    Ok(Json(NetworkResponse {
+        wifi: n.wifi,
+        ethernet: n.ethernet,
+    }))
+}
+
 async fn handle_power(Json(payload): Json<PowerRequest>) -> Result<Json<PowerResponse>, (StatusCode, Json<ErrorResponse>)> {
     let action = match payload.action.as_str() {
         "poweroff" | "power" => PowerAction::Poweroff,
@@ -92,7 +134,7 @@ async fn handle_power(Json(payload): Json<PowerRequest>) -> Result<Json<PowerRes
 pub fn router() -> Router {
     Router::new()
         .route("/battery", get(handle_battery))
-        .route("/network", get(handle_network))
+        .route("/network", get(handle_network).post(handle_network_post))
         .route("/power", post(handle_power))
         .layer(
             CorsLayer::new()

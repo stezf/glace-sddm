@@ -58,6 +58,42 @@ jobs:
       - name: Verify systemd unit
         run: systemd-analyze verify src/systemd/glace-ipc.service
 
+  cpp-plugin:
+    runs-on: ubuntu-24.04
+    outputs:
+      cpp-built: ${{ steps.build-cpp.outputs.built }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Qt6 development packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qt6-base-dev qt6-qmake qtbase6-dev-tools
+
+      - name: Build C++ userDelegate plugin (qmake6)
+        id: build-cpp
+        run: |
+          cd src/quickshell/components/cpp
+          /usr/lib/qt6/bin/qmake6 userdelegate.pro
+          make -j$(nproc)
+          echo "built=true" >> $GITHUB_OUTPUT
+
+      - name: Validar que el plugin .so se generó
+        run: |
+          test -f src/quickshell/components/cpp/libcom.glace.userdelegate.so \
+            || { echo "No se encontró el plugin .so compilado" >&2; exit 1; }
+
+      - name: Validar que qmldir referencia al plugin C++
+        run: |
+          grep -qE '^UserDelegate 1\.0 userDelegate\.qml$' src/quickshell/components/qmldir \
+            || { echo "qmldir do not log UserDelegate" >&2; exit 1; }
+
+      - name: Validar que Main.qml importa el plugin C++
+        run: |
+          grep -qE 'import com\.glace\.userdelegate' src/sddm/Main.qml \
+            || { echo "Main.qml do not import com.glace.userdelegate" >&2; exit 1; }
+
   theme:
     runs-on: ubuntu-24.04
     steps:

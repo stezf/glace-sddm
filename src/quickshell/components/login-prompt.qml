@@ -147,9 +147,6 @@ Rectangle {
         source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
     }
 
-
-
-
     Column {
         anchors.centerIn: parent
         width: 300 - 48
@@ -251,13 +248,11 @@ Rectangle {
         Rectangle {
             id: loginPass
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(85 + passwordInput.length * 20, 330)
-            height: 32
+            width: Math.min(70 + passwordInput.length * 16, 330)
+            height: 33
             color: "transparent"
-            radius: width / 2
+            radius: 15
             clip: true
-            anchors.leftMargin: 9
-            anchors.rightMargin: 11
 
             property real shakeOffset: 0
             transform: Translate { x: loginPrompt.shakeOffset }
@@ -278,6 +273,7 @@ Rectangle {
             }
 
             property int nextDotUid: 0
+            property int maxDots: 16
 
             // Puntos de contraseña generados con Row + Repeater vinculados a un ListModel incremental.
             // Al usar ListModel en vez de un entero directo, solo el punto recién pulsado se crea y anima.
@@ -291,17 +287,26 @@ Rectangle {
 
                     Rectangle {
                         id: passDot
-                        width: 15
+                        width: 16
                         height: 15
                         radius: height / 2
                         color: "#ffffff"
-                        opacity: 0.8
                         scale: 0
                         transformOrigin: Item.Center
-                        clip: true
 
                         readonly property int myUid: model.uid
                         readonly property bool exiting: model.isExiting
+                        readonly property int distFromEdge: Math.min(index, dotsModel.count - 1 - index)
+
+                        // Fade en los extremos solo cuando hay maxDots (16):
+                        // los 2 primeros y 2 últimos se atenúan, el centro queda en 1.0.
+                        opacity: dotsModel.count >= maxDots
+                                 ? (distFromEdge === 0 ? 0.1 : distFromEdge === 1 ? 0.3 : 1.0)
+                                 : 0.8
+
+                        Behavior on opacity {
+                            NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+                        }
 
                         onExitingChanged: {
                             if (exiting) {
@@ -376,19 +381,6 @@ Rectangle {
                 }
             }
 
-            // Ícono de candado (se mantiene sobre el campo de texto transparente).
-            Image {
-                id: lockIcon
-                anchors.left: parent.left
-                anchors.margins: 5
-                anchors.verticalCenter: parent.verticalCenter
-                source: loginPrompt.iconLock
-                sourceSize.width: 20
-                sourceSize.height: 20
-                opacity: 0.8
-                z: 1
-            }
-
             // Área sensible para dar foco al campo al hacer clic en cualquier parte de loginPass.
             MouseArea {
                 anchors.fill: parent
@@ -416,6 +408,9 @@ Rectangle {
                         return
                     }
 
+                    // Limitar la creación de dots al máximo que cabe en loginPass
+                    var effectiveTarget = Math.min(target, loginPass.maxDots)
+
                     // Contar cuántos puntos activos (no en animación de salida) hay actualmente
                     var activeCount = 0
                     for (var i = 0; i < dotsModel.count; ++i) {
@@ -423,8 +418,8 @@ Rectangle {
                             activeCount++
                     }
 
-                    if (target > activeCount) {
-                        var toAdd = target - activeCount
+                    if (effectiveTarget > activeCount) {
+                        var toAdd = effectiveTarget - activeCount
                         for (var a = 0; a < toAdd; ++a) {
                             loginPass.nextDotUid++
                             dotsModel.append({ "uid": loginPass.nextDotUid, "isExiting": false })
