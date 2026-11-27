@@ -50,11 +50,11 @@ void UserDelegate::resolveUser()
 {
     QString user = m_userName;
 
-    // Si no se nos pasa un usuario explícito, intentar deducirlo del entorno
+    // If no explicit user is provided, try to infer it from the environment
     if (user.isEmpty()) {
         user = QProcessEnvironment::systemEnvironment().value("USER");
         if (user.isEmpty()) {
-            // Fallback: leer /etc/passwd para el usuario con UID actual
+            // Fallback: read /etc/passwd for the user with the current UID
             QFile passwdFile("/etc/passwd");
             if (passwdFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
                 QTextStream in(&passwdFile);
@@ -72,11 +72,11 @@ void UserDelegate::resolveUser()
     }
 
     if (user.isEmpty()) {
-        user = "Usuario";
+        user = "User";
     }
     m_name = user;
 
-    // Resolver ruta del avatar para el usuario objetivo
+    // Resolve the avatar path for the target user
     m_icon = resolveAvatarForUser(user);
 
     qDebug() << "UserDelegate: userName =" << m_userName << "name =" << m_name << "icon =" << m_icon;
@@ -87,15 +87,15 @@ void UserDelegate::resolveUser()
 
 QString UserDelegate::resolveHomeDir(const QString &user) const
 {
-    // Leer /etc/passwd para obtener el home del usuario objetivo (no confiar
-    // en QDir::homePath(), que devuelve el home del proceso greeter: sddm/root).
+    // Read /etc/passwd to obtain the target user's home directory (do not trust
+    // QDir::homePath(), which returns the greeter process home: sddm/root).
     QFile passwdFile("/etc/passwd");
     if (passwdFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream in(&passwdFile);
         while (!in.atEnd()) {
             QString line = in.readLine();
             QStringList parts = line.split(":");
-            // formato: nombre:contraseña:UID:GID:comentario:home:shell
+            // Format: name:password:UID:GID:comment:home:shell
             if (parts.size() >= 6 && parts[0] == user) {
                 return parts[5];
             }
@@ -107,15 +107,15 @@ QString UserDelegate::resolveHomeDir(const QString &user) const
 
 QString UserDelegate::resolveAvatarForUser(const QString &user) const
 {
-    if (user.isEmpty() || user == "Usuario")
+    if (user.isEmpty() || user == "User")
         return QString();
 
     QStringList candidates;
 
-    // 1. AccountsService (común en entornos de escritorio)
+    // 1. AccountsService (common in desktop environments)
     candidates.append(QString("/var/lib/AccountsService/icons/%1").arg(user));
 
-    // 2. Archivos clásicos en el home del usuario objetivo
+    // 2. Classic files in the target user's home directory
     QString home = resolveHomeDir(user);
     if (!home.isEmpty()) {
         candidates.append(home + "/.face.icon");
