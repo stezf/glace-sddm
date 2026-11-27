@@ -37,7 +37,9 @@ yay -S glace-sddm
 Build and run the Go installer located in `src/scripts/setup/install/`:
 
 ```bash
-# Build go
+git clone https://github.com/stezf/glace-sddm.git
+cd glace-sddm
+
 cd src/scripts/setup/install
 go build -o Install .
 
