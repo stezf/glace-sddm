@@ -53,7 +53,7 @@ Rectangle {
         clip: true
 
         Repeater {
-            model:/*environmentSelector.hasSessionModel ? sessionModel :*/ environmentSelector.fallbackOptions
+            model: environmentSelector.hasSessionModel ? sessionModel : environmentSelector.fallbackOptions
 
             Rectangle {
                 id: envItem
