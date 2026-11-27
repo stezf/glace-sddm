@@ -107,7 +107,7 @@ async fn get_wifi_signal(device: &str) -> u8 {
             continue;
         }
         let in_use = fields[0].trim().to_lowercase();
-        if in_use == "yes" || in_use == "sí" || in_use == "si" {
+        if in_use == "yes" {
             if let Ok(sig) = fields[1].trim().parse::<u8>() {
                 return sig.clamp(0, 100);
             }
@@ -140,7 +140,7 @@ pub async fn get_network_state() -> NetworkState {
             Ok(radio) => {
                 let enabled = matches!(
                     radio.trim().to_lowercase().as_str(),
-                    "enabled" | "habilitado" | "activado"
+                    "enabled"
                 );
                 wifi_state.enabled = enabled;
             }
@@ -166,7 +166,7 @@ pub async fn get_network_state() -> NetworkState {
 }
 
 pub async fn toggle_wifi() -> Result<(), String> {
-    // Reutilizamos la lógica de estado para saber si está habilitado
+    // We reuse state logic to know if it is enabled
     let state = get_network_state().await;
     if !state.wifi.available {
         return Err("WiFi device is not available".to_string());

@@ -1,7 +1,7 @@
 use zbus::Connection;
 use zbus::proxy;
 
-/// Proxy para org.freedesktop.login1.Manager en el bus del sistema.
+/// Proxy for org.freedesktop.login1.Manager on the system bus.
 #[proxy(
     interface = "org.freedesktop.login1.Manager",
     default_service = "org.freedesktop.login1",
@@ -21,8 +21,8 @@ pub enum PowerAction {
     Suspend,
 }
 
-/// Ejecuta una acción de energía a través de D-Bus /org/freedesktop/login1.
-/// Requiere privilegios adecuados (polkit/systemd) para tener efecto.
+/// Executes a power action via D-Bus /org/freedesktop/login1.
+/// Requires appropriate privileges (polkit/systemd) to take effect.
 pub async fn execute_power_action(action: PowerAction) -> Result<(), String> {
     let connection = Connection::system()
         .await

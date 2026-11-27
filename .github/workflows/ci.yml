@@ -79,17 +79,17 @@ jobs:
           make -j$(nproc)
           echo "built=true" >> $GITHUB_OUTPUT
 
-      - name: Validar que el plugin .so se generó
+      - name: Validate that the .so plugin was generated
         run: |
           test -f src/quickshell/components/cpp/libcom.glace.userdelegate.so \
-            || { echo "No se encontró el plugin .so compilado" >&2; exit 1; }
+            || { echo "Compiled .so plugin not found" >&2; exit 1; }
 
-      - name: Validar que qmldir referencia al plugin C++
+      - name: Validate that qmldir references the C++ plugin
         run: |
           grep -qE '^UserDelegate 1\.0 userDelegate\.qml$' src/quickshell/components/qmldir \
             || { echo "qmldir do not log UserDelegate" >&2; exit 1; }
 
-      - name: Validar que Main.qml importa el plugin C++
+      - name: Validate that Main.qml imports the C++ plugin
         run: |
           grep -qE 'import com\.glace\.userdelegate' src/sddm/Main.qml \
             || { echo "Main.qml do not import com.glace.userdelegate" >&2; exit 1; }
@@ -100,18 +100,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Validar metadatos del tema
+      - name: Validate theme metadata
         run: |
           test -f src/metadata.desktop
           grep -qE '^MainScript=' src/metadata.desktop
           grep -qE '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir
 
-      - name: Validar que los componentes referenciados existen
+      - name: Validate that referenced components exist
         run: |
           status=0
           while read -r name version file; do
             if [ ! -f "src/quickshell/components/$file" ]; then
-              echo "qmldir registra $name pero falta components/$file" >&2
+              echo "qmldir registers $name but components/$file is missing" >&2
               status=1
             fi
           done < <(grep -E '^[A-Za-z0-9_]+ 1\.0 [A-Za-z0-9_]+\.qml$' src/quickshell/components/qmldir)
@@ -139,7 +139,7 @@ jobs:
           cd src/scripts/setup/uninstall
           go build -o Uninstall .
 
-      - name: Simular instalación en un HOME temporal
+      - name: Simulate installation in a temporary HOME
         run: |
           tmp=$(mktemp -d)
           HOME="$tmp" \

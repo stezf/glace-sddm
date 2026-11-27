@@ -17,49 +17,49 @@ Rectangle {
 
     property real screenHeight: parent && parent.parent ? parent.parent.height : Screen.height
 
-    // Estado del usuario (vinculado a UserDelegate del plugin C++, sin XHR al bridge)
-    /// userName nunca debe ser un literal inventado como "User": si no hay
-    /// usuario previo (primera instalación) se queda vacío para que el login
-    /// falle de forma controlada en lugar de intentar autenticar a un usuario
-    /// que no existe en el sistema.
+    // User state (linked to UserDelegate C++ plugin, no XHR to bridge)
+    /// userName must never be an invented literal like "User": if there is no
+    /// previous user (first installation) it stays empty so login fails
+    /// in a controlled way instead of trying to authenticate a user
+    /// that does not exist on the system.
     property string userName: ""
     property string userAvatar: ""
 
-    // Texto de contraseña expuesto para permitir el desbbloqueo desde Main.qml
+    // Password text exposed to allow unlocking from Main.qml
     property alias passwordText: passwordInput.text
     property alias passwordFocus: passwordInput.focus
     property alias passRect: loginPass
     property alias capsLockActive: capsLockIndicator.capsLockActive
     property alias environmentSelector: envSelector
 
-    // Mensaje de error de autenticación (ej. contraseña incorrecta)
+    // Authentication error message (e.g. incorrect password)
     property string errorMessage: ""
     property bool authenticating: false
 
-    // Signal emitido para solicitar el inicio de sesión a SDDM a través de Main.qml
+    // Signal emitted to request login to SDDM via Main.qml
     signal loginRequested(string username, string password, int sessionIndex)
-    // Signal emitido cuando el inicio de sesión fue exitoso
+    // Signal emitted when login was successful
     signal unlocked
-    // Signal emitido al cancelar (Escape): Main.qml vuelve a la pantalla principal.
+    // Signal emitted when canceling (Escape): Main.qml returns to main screen.
     signal canceled
-    // Signal de actividad de usuario para reiniciar timers de inactividad
+    // User activity signal to restart inactivity timers
     signal userActivity
 
     function focusInput() {
         passwordInput.forceActiveFocus()
     }
 
-    /// Notifica falla de autenticación desde el demonio SDDM
+    /// Notifies authentication failure from SDDM daemon
     function notifyLoginFailed(message) {
         authTimeoutTimer.stop()
         authenticating = false
-        errorMessage = message || "Contraseña incorrecta"
+        errorMessage = message || "Incorrect password"
         shakePass()
         showErrorMessage.restart()
         clearPassword.restart()
     }
 
-    /// Notifica éxito de autenticación desde el demonio SDDM
+    /// Notifies authentication success from SDDM daemon
     function notifyLoginSucceeded() {
         authTimeoutTimer.stop()
         authenticating = false
@@ -86,15 +86,15 @@ Rectangle {
         }
     }
 
-    // Temporizador de seguridad para evitar que el estado quede bloqueado si el demonio no responde
+    // Security timer to avoid state getting stuck if the daemon does not respond
     Timer {
         id: authTimeoutTimer
         interval: 7007
         repeat: false
         onTriggered: {
             if (loginPrompt.authenticating) {
-                console.warn("loginPrompt: tiempo de espera de autenticación agotado")
-                loginPrompt.notifyLoginFailed("Tiempo de espera agotado")
+                console.warn("loginPrompt: authentication wait time exhausted")
+                loginPrompt.notifyLoginFailed("Wait time exhausted")
             }
         }
     }
@@ -117,21 +117,21 @@ Rectangle {
         shakePassAnim.start()
     }
 
-    /// Intenta iniciar sesión a través del demonio SDDM
+    /// Attempts to log in through SDDM daemon
     function attemptUnlock(password) {
         if (authenticating)
             return
-        // sessionIndex debe ser ≥ 0 (validSessionIndex retorna -1 si no hay
-        // sesión previa válida). Nunca pasamos un índice inválido a SDDM.
+        // sessionIndex must be ≥ 0 (validSessionIndex returns -1 if there is no
+        // valid previous session). We never pass an invalid index to SDDM.
         var sessionIndex = envSelector ? envSelector.validSessionIndex : -1
         if (sessionIndex < 0) {
-            loginPrompt.notifyLoginFailed("No hay sesión disponible")
+            loginPrompt.notifyLoginFailed("No session available")
             return
         }
-        // userName no debe ser un literal inventado ("User"); si está vacío
-        // no intentamos login contra PAM con un usuario inexistente.
+        // userName must not be an invented literal ("User"); if it is empty
+        // we do not attempt login against PAM with a nonexistent user.
         if (!loginPrompt.userName || loginPrompt.userName.trim() === "") {
-            loginPrompt.notifyLoginFailed("Usuario no disponible")
+            loginPrompt.notifyLoginFailed("User not available")
             return
         }
         loginPrompt.errorMessage = ""
@@ -141,7 +141,7 @@ Rectangle {
     }
 
     onUnlocked: {
-        console.log("loginPrompt: inicio de sesión exitoso")
+        console.log("loginPrompt: login successful")
     }
 
 
@@ -169,7 +169,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             transform: Translate { x: loginPrompt.shakeOffset }
 
-            // Imagen fuente: invisible, se carga de forma asíncrona.
+            // Source image: invisible, loaded asynchronously.
             Image {
                 id: avatarImage
                 source: loginPrompt.userAvatar
@@ -200,7 +200,7 @@ Rectangle {
 
                     ctx.clearRect(0, 0, width, height)
 
-                    // Si no hay avatar definido, placeholder con letra del nombre
+                    // If no avatar is defined, use a placeholder with the first letter of the name
                     if (loginPrompt.userAvatar === "") {
                         ctx.fillStyle = "#3c3c3c"
                         ctx.beginPath()
@@ -214,7 +214,7 @@ Rectangle {
                         return
                     }
 
-                    // Si la imagen aún está cargando, placeholder gris
+                    // If the image is still loading, use a gray placeholder
                     if (avatarImage.status !== Image.Ready) {
                         ctx.fillStyle = "#cccccc"
                         ctx.beginPath()
@@ -233,7 +233,7 @@ Rectangle {
                     ctx.arc(cx, cy, r, 0, 2 * Math.PI)
                     ctx.clip()
 
-                    // 2. Dibujar la imagen dentro del círculo (PreserveAspectCrop)
+                    // 2. Draw the image inside the circle (PreserveAspectCrop)
                     ctx.drawImage(avatarImage, 0, 0, width, height)
                     ctx.restore()    
                 }
@@ -260,7 +260,7 @@ Rectangle {
             width: Math.min(70 + passwordInput.length * 16, 330)
             height: 33
             color: "transparent"
-            radius: 15
+            radius: height / 2
             clip: true
 
             property real shakeOffset: 0
@@ -284,8 +284,8 @@ Rectangle {
             property int nextDotUid: 0
             property int maxDots: 16
 
-            // Puntos de contraseña generados con Row + Repeater vinculados a un ListModel incremental.
-            // Al usar ListModel en vez de un entero directo, solo el punto recién pulsado se crea y anima.
+            // Password dots generated with Row + Repeater linked to an incremental ListModel.
+            // By using ListModel instead of a direct integer, only the newly pressed dot is created and animated.
             Row {
                 id: dotsRow
                 anchors.centerIn: parent
@@ -308,7 +308,7 @@ Rectangle {
                         readonly property int distFromEdge: Math.min(index, dotsModel.count - 1 - index)
 
                         // Fade en los extremos solo cuando hay maxDots (16):
-                        // los 2 primeros y 2 últimos se atenúan, el centro queda en 1.0.
+                        // The first two and last two dots fade, while the center stays at 1.0.
                         opacity: dotsModel.count >= maxDots
                                  ? (distFromEdge === 0 ? 0.1 : distFromEdge === 1 ? 0.3 : 1.0)
                                  : 0.8
@@ -323,7 +323,7 @@ Rectangle {
                             }
                         }
 
-                        // Animación de entrada "pop-up": solo el punto recién insertado crece de 0 a 1.
+                        // "Pop-up" entrance animation: only the newly inserted dot grows from 0 to 1.
                         ParallelAnimation {
                             running: !model.isExiting
 
@@ -354,7 +354,7 @@ Rectangle {
                             }
                         }
 
-                        // Animación de salida (borrado diferido): se encoge y desvanece suavemente antes de eliminarse.
+                        // Exit animation (deferred removal): shrink and fade smoothly before removal.
                         ParallelAnimation {
                             id: exitAnim
                             NumberAnimation {
@@ -390,14 +390,14 @@ Rectangle {
                 }
             }
 
-            // Área sensible para dar foco al campo al hacer clic en cualquier parte de loginPass.
+            // Sensitive area to give focus to the field when clicking anywhere on loginPass.
             MouseArea {
                 anchors.fill: parent
                 onClicked: passwordInput.forceActiveFocus()
             }
 
-            // Campo de texto real: invisible (opacity: 0) y con el mismo área que LoginPass,
-            // para capturar la entrada de teclado mientras los puntos se encargan de la visual.
+            // Real text field: invisible (opacity: 0) and with the same area as LoginPass,
+            // to capture keyboard input while the dots handle the visual.
             TextInput {
                 id: passwordInput
                 anchors.fill: parent
@@ -417,10 +417,10 @@ Rectangle {
                         return
                     }
 
-                    // Limitar la creación de dots al máximo que cabe en loginPass
+                    // Limit dot creation to the maximum that fits in loginPass
                     var effectiveTarget = Math.min(target, loginPass.maxDots)
 
-                    // Contar cuántos puntos activos (no en animación de salida) hay actualmente
+                    // Count how many active dots (not in exit animation) currently exist
                     var activeCount = 0
                     for (var i = 0; i < dotsModel.count; ++i) {
                         if (!dotsModel.get(i).isExiting)
@@ -435,7 +435,7 @@ Rectangle {
                         }
                     } else if (target < activeCount) {
                         var toRemove = activeCount - target
-                        // Marcar de atrás hacia adelante para iniciar la animación de salida
+                        // Mark dots from back to front to start the exit animation
                         for (var r = dotsModel.count - 1; r >= 0 && toRemove > 0; --r) {
                             if (!dotsModel.get(r).isExiting) {
                                 dotsModel.setProperty(r, "isExiting", true)
@@ -465,7 +465,7 @@ Rectangle {
             }
         }
 
-        // Mensaje de error de autenticación (se muestra debajo del campo).
+        // Authentication error message (displayed below the field).
         Text {
             id: errorText
             anchors.horizontalCenter: parent.horizontalCenter
@@ -487,7 +487,7 @@ Rectangle {
             transform: Translate { x: loginPrompt.shakeOffset }
         }
 
-        // Indicador de Caps Lock
+        // Caps Lock indicator
         Item {
             id: capsLockIndicator
             width: parent.width
@@ -515,7 +515,7 @@ Rectangle {
         }
     }
 
-    // Selector del entorno gráfico: posicionado en la parte inferior de la pantalla (en la misma posición que spaceHint)
+    // Graphical environment selector: positioned at the bottom of the screen (in the same position as spaceHint)
     EnvironmentSelector {
         id: envSelector
         anchors.horizontalCenter: parent.horizontalCenter

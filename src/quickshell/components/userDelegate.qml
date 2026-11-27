@@ -1,20 +1,20 @@
 import QtQuick
 
-/// Delegado de usuario: expone name e icon para el login prompt.
-/// Se conecta desde Main.qml al LoginPrompt para evitar XHR al bridge.
+/// User delegate: exposes name and icon for login prompt.
+/// Connects from Main.qml to LoginPrompt to avoid XHR to bridge.
 Item {
     id: userDelegate
 
-    // Nombre del usuario (sobrescribible desde Main.qml o SDDM)
+    // User name (overridable from Main.qml or SDDM)
     property string name: "User"
 
-    // Ruta absoluta al icono/avatar (sobrescribible desde Main.qml o SDDM)
+    // Absolute path to icon/avatar (overridable from Main.qml or SDDM)
     property string icon: ""
 
     Component.onCompleted: {
-        // Intento simple de leer el avatar desde rutas conocidas del sistema.
-        // Nota: QML puro no puede leer el sistema de archivos directamente
-        // sin una extensión C++. Se deja como punto de extensión.
+        // Simple attempt to read the avatar from known system paths.
+        // Note: pure QML cannot read the filesystem directly
+        // without a C++ extension. Left as an extension point.
         if (icon === "") {
             console.log("userDelegate: icon empty, attempting to read from known paths")
         }

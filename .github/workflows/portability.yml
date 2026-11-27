@@ -23,5 +23,5 @@ jobs:
           cd src/scripts/maintenance/portability-check
           go build -o portability .
 
-      - name: Comprobar rutas portables
+      - name: Check portable paths
         run: ./src/scripts/maintenance/portability-check/portability .

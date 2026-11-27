@@ -104,7 +104,7 @@ jobs:
 
           echo "Commit range: $COMMIT_RANGE"
 
-          # Generar changelog agrupado por tipo de conventional commit
+          # Generate changelog grouped by conventional commit type
           {
             echo "# Changelog for ${GITHUB_REF_NAME}"
             echo ""

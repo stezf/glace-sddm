@@ -12,10 +12,9 @@ Rectangle {
     // first time the login view opens, and does not come back afterwards.
     property bool hintDismissed: false
 
-    /// En modo test (sin demonio SDDM real) el SO no destruye el greeter tras
-    /// loginSucceeded(), por lo que evitamos quedarnos bloqueados: solo
-    /// notificamos el éxito y seguimos interactuando. En producción real el
-    /// SO transfiere la pantalla a la sesión gráfica y destruye el proceso.
+    /// In test mode (without a real SDDM daemon) the OS does not destroy the greeter after
+    /// loginSucceeded(), so we avoid getting stuck: only notify success and keep interacting.
+    /// In real production the OS transfers the screen to the graphical session and destroys the process.
     readonly property bool testMode: typeof sddm === "undefined"
 
     function showLoginPrompt() {
@@ -40,10 +39,10 @@ Rectangle {
         blurIn.restart();
         slideOut.restart();
 
-        // Iniciar el temporizador de inactividad al abrir el login
+        // Start the inactivity timer when opening login
         loginIdleTimer.restart();
 
-        // Transferir foco al campo de contraseña para empezar a escribir
+        // Transfer focus to the password field to start typing
         loginPrompt.passwordFocus = true;
         loginPrompt.focusInput();
     }
@@ -59,20 +58,20 @@ Rectangle {
         spaceHint.visible = true;
         fadeToMain.restart();
 
-        // Limpiar el foco del campo de contraseña al volver al main
+        // Clear the password field focus when returning to main
         loginPrompt.passwordFocus = false;
 
-        // Restaurar el foco del teclado al keyScope para que Space funcione de nuevo
+        // Restore keyboard focus to keyScope so Space works again
         keyScope.forceActiveFocus();
 
-        // Detener el temporizador de inactividad al salir del login
+        // Stop the inactivity timer when exiting login
         loginIdleTimer.stop();
     }
 
     readonly property string bridgeUrl: "http://127.0.0.1:18765"
 
     function performPowerAction(action) {
-        // 1. Intentar la API nativa de SDDM si está disponible
+        // 1. Try the native SDDM API if available
         if (typeof sddm !== "undefined" && sddm !== null) {
             if (action === "power" && sddm.canPowerOff) {
                 sddm.powerOff()
@@ -86,7 +85,7 @@ Rectangle {
             }
         }
 
-        // 2. Fallback al daemon/bridge local si SDDM no está disponible o la acción nativa no está habilitada
+        // 2. Fallback to local daemon/bridge if SDDM is not available or native action is not enabled
         var xhr = new XMLHttpRequest()
         xhr.open("POST", bridgeUrl + "/power", true)
         xhr.setRequestHeader("Content-Type", "application/json")
@@ -99,28 +98,28 @@ Rectangle {
         xhr.send(JSON.stringify({ "action": action }))
     }
 
-    // Integración nativa con el demonio SDDM
+    // Native integration with SDDM daemon
     Connections {
         target: typeof sddm !== "undefined" ? sddm : null
 
         function onLoginFailed() {
-            console.log("SDDM: onLoginFailed recibido del demonio")
-            loginPrompt.notifyLoginFailed("Contraseña incorrecta")
+            console.log("SDDM: onLoginFailed received from daemon")
+            loginPrompt.notifyLoginFailed("Incorrect password")
         }
 
         function onLoginSucceeded() {
-            console.log("SDDM: onLoginSucceeded recibido del demonio")
+            console.log("SDDM: onLoginSucceeded received from daemon")
             loginPrompt.notifyLoginSucceeded()
-            // En modo test no hay SO que destruya el greeter tras loginSucceeded(),
-            // así que evitamos bloquearnos: simplemente notificamos y seguimos
-            // interactuando (simulando la transferencia a la sesión gráfica).
+            // In test mode there is no OS to destroy the greeter after loginSucceeded(),
+            // so we avoid getting stuck: simply notify and keep interacting
+            // (simulating transfer to the graphical session).
             if (root.testMode) {
-                console.log("Main.qml: modo test — greeter no destruido (flujo simulado de loginSucceeded)")
+                console.log("Main.qml: test mode — greeter not destroyed (simulated loginSucceeded flow)")
             }
         }
 
         function onInformationMessage(message) {
-            console.log("SDDM: onInformationMessage recibido:", message)
+            console.log("SDDM: onInformationMessage received:", message)
             loginPrompt.errorMessage = message
         }
     }
@@ -151,21 +150,21 @@ Rectangle {
             onClicked: (mouse) => {
                 console.log("Main.qml: MouseArea.onClicked, loginPrompt.visible:", loginPrompt.visible)
                 console.log("Main.qml: passwordFocus:", loginPrompt.passwordFocus)
-                // Reiniciar el temporizador de inactividad en cualquier clic
+                // Restart the inactivity timer on any click
                 loginIdleTimer.restart()
                 quickDock.collapse()
-                // Quitar el foco del campo de contraseña solo si se hace clic fuera del loginPass
+                // Remove password field focus only if clicking outside loginPass
                 if (loginPrompt.visible && loginPrompt.passwordFocus) {
-                    console.log("Main.qml: entro al if de desenfoque")
+                    console.log("Main.qml: entered the focus-removal if")
                     var pos = loginPrompt.passRect.mapFromItem(root, mouse.x, mouse.y)
                     console.log("Main.qml: mouse.x,y:", mouse.x, mouse.y, "-> pos en passRect:", pos.x, pos.y)
                     console.log("Main.qml: clic dentro de passRect:", loginPrompt.passRect.contains(pos))
                     if (!loginPrompt.passRect.contains(pos)) {
                         loginPrompt.passwordFocus = false
-                        console.log("Main.qml: foco quitado de passwordInput, focus ahora:", loginPrompt.passwordFocus)
+                        console.log("Main.qml: focus removed from passwordInput, focus now:", loginPrompt.passwordFocus)
                     }
                 } else {
-                    console.log("Main.qml: NO entro al if (visible o passwordFocus fallaron)")
+                    console.log("Main.qml: did NOT enter the if (visible or passwordFocus failed)")
                 }
             }
         }
@@ -308,11 +307,11 @@ Rectangle {
 
             onLoginRequested: (username, password, sessionIndex) => {
                 if (typeof sddm !== "undefined" && sddm !== null) {
-                    console.log("Main.qml: solicitando login a SDDM para", username, "con sesión:", sessionIndex)
+                    console.log("Main.qml: requesting login to SDDM for", username, "with session:", sessionIndex)
                     sddm.login(username, password, sessionIndex)
                 } else {
-                    console.warn("Main.qml: SDDM global no disponible (modo standalone/test)")
-                    loginPrompt.notifyLoginFailed("SDDM no disponible")
+                    console.warn("Main.qml: SDDM global not available (standalone/test mode)")
+                    loginPrompt.notifyLoginFailed("SDDM not available")
                 }
             }
             onUnlocked: root.showMain()
@@ -520,7 +519,7 @@ Rectangle {
         interval: 60006
         repeat: false
         onTriggered: {
-            console.log("loginIdleTimer: inactividad detectada, volviendo al main")
+            console.log("loginIdleTimer: inactivity detected, returning to main")
             root.showMain()
         }
     }
@@ -539,17 +538,17 @@ Rectangle {
             if (event.modifiers !== Qt.NoModifier)
                 return;
 
-            // Reiniciar el temporizador de inactividad en cualquier tecla
+            // Restart the inactivity timer on any key
             loginIdleTimer.restart()
 
-            // Detectar Caps Lock (funciona sin importar el foco del teclado)
+            // Detect Caps Lock (regardless of keyboard focus)
             if (event.key === Qt.Key_CapsLock && loginPrompt.visible) {
                 loginPrompt.capsLockActive = !loginPrompt.capsLockActive
                 event.accepted = true
                 return
             }
 
-            // Escape cierra el login si está visible
+            // Escape closes the login view if it is visible
             if (loginPrompt.visible && event.key === Qt.Key_Escape) {
                 root.showMain()
                 event.accepted = true
@@ -574,4 +573,4 @@ Rectangle {
     }
 }
 
-// modificar los comentarios a algo mas cortos y en ingles, TODO.
+// translate comments into shorter English, TODO.

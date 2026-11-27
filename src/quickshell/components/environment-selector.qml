@@ -1,10 +1,10 @@
 import QtQuick
 
-/// Selector del entorno gráfico (carrusel vertical).
-/// Muestra la sesión enfocada centrada (scale 1.0, opacity 1) y, justo debajo,
-/// hasta 3 sesiones más: la más cercana con opacity 0.6, la siguiente 0.3 y la
-/// última 0.1. Las demás quedan ocultas (opacity 0). Al rotar de sesión todo se
-/// anima con InOutQuad.
+/// Graphical environment selector (vertical carousel).
+/// Shows the focused session centered (scale 1.0, opacity 1) and, just below,
+/// up to 3 more sessions: the closest with opacity 0.6, the next 0.3, and the
+/// last 0.1. The rest remain hidden (opacity 0). When rotating session everything
+/// animates with InOutQuad.
 Rectangle {
     id: environmentSelector
 
@@ -17,36 +17,36 @@ Rectangle {
         source: Qt.resolvedUrl("../../fonts/compact/GoogleSansFlex24pt-M.ttf")
     }
 
-    /// Opciones de entorno gráfico disponibles por defecto (fallback).
+    /// Default graphical environment options (fallback).
     property var fallbackOptions: ["i3", "MangoWM", "Hyprland", "KDE Plasma", "Cinnamon"]
 
-    /// Detecta si SDDM expone sessionModel con sesiones disponibles.
+    /// Detects if SDDM exposes sessionModel with available sessions.
     readonly property bool hasSessionModel: typeof sessionModel !== "undefined" && sessionModel !== null && (sessionModel.rowCount ? sessionModel.rowCount() > 0 : (sessionModel.count ? sessionModel.count > 0 : false))
 
-    /// Total de sesiones disponibles.
+    /// Total number of available sessions.
     readonly property int itemCount: hasSessionModel ? (sessionModel.rowCount ? sessionModel.rowCount() : sessionModel.count) : fallbackOptions.length
 
-    /// Índice de la sesión actualmente seleccionada (UI). Siempre ≥ 0.
+    /// Index of the currently selected session (UI). Always ≥ 0.
     property int currentIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
 
-    /// Índice de sesión válido para pasar a sddm.login(). Retorna -1 si no hay
-    /// sesión previa válida (lastIndex < 0 o sin sessionModel), para evitar
-    /// intentar loguear con un índice de sesión inexistente.
+    /// Valid session index to pass to sddm.login(). Returns -1 if there is no
+    /// valid previous session (lastIndex < 0 or without sessionModel), to avoid
+    /// attempting to log in with a nonexistent session index.
     readonly property int validSessionIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : -1
 
-    /// Señal emitida cuando el usuario selecciona una sesión distinta.
+    /// Signal emitted when the user selects a different session.
     signal optionSelected()
 
-    /// Dimensiones de cada tarjeta de sesión en el carrusel vertical.
+    /// Dimensions of each session card in the vertical carousel.
     property int itemWidth: 260
     property int itemHeight: 30
 
-    /// Desplazamiento horizontal del carrusel (solo eje X).
-    /// Úsalo desde fuera para mover el carrusel lateralmente; se anima con InOutQuad.
+    /// Horizontal carousel offset (X axis only).
+    /// Use it from outside to move the carousel laterally; it animates with InOutQuad.
     property int offsetX: 0
 
-    /// Contenedor del carrusel vertical: los ítems se posicionan manualmente en Y
-    /// para que la enfocada quede centrada y las siguientes vayan escalonadas abajo.
+    /// Container of the vertical carousel: items are positioned manually in Y
+    /// so that the focused one stays centered and the following ones are staggered below.
     Item {
         id: carousel
         anchors.fill: parent
@@ -61,7 +61,7 @@ Rectangle {
                 height: environmentSelector.itemHeight
                 color: "transparent"
 
-                /// Nombre de la sesión gráfica (rol "name" del modelo o modelData del fallback).
+                /// Name of the graphical session ("name" role of the model or modelData of the fallback).
                 Text {
                     id: envText
                     text: (typeof name !== "undefined" && name !== "") ? name : (typeof modelData !== "undefined" ? modelData : "")
@@ -75,8 +75,8 @@ Rectangle {
                 property int distance: Math.abs(index - environmentSelector.currentIndex)
                 property bool isFocused: index === environmentSelector.currentIndex
 
-                // Estado visual: enfocada a escala completa y opaca; las 3 siguientes
-                // más pequeñas y semitransparentes (0.6, 0.3, 0.1); el resto ocultas.
+                // Visual state: focused at full scale and opaque; the next 3
+                // smaller and semitransparent (0.6, 0.3, 0.1); the rest hidden.
                 scale: isFocused ? 1.0 :
                          distance === 1 ? 0.8 :
                          distance === 2 ? 0.7 :
@@ -88,9 +88,9 @@ Rectangle {
                          distance === 3 ? 0.1 : 0
                 
 
-                // Posición: centrada en X (+ offsetX para mover lateralmente),
-                // y en Y la enfocada queda al centro del carrusel; cada distancia
-                // desfasa un itemHeight hacia abajo.
+                // Position: centered in X (+ offsetX to move laterally),
+                // and in Y the focused one stays at the center of the carousel; each distance
+                // offsets an itemHeight downward.
                 x: (carousel.width - environmentSelector.itemWidth) / 2 + environmentSelector.offsetX
                 y: (index - environmentSelector.currentIndex) * environmentSelector.itemHeight
                    + (carousel.height - environmentSelector.itemHeight) / 2
