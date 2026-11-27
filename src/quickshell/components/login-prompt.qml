@@ -55,7 +55,8 @@ Rectangle {
         authenticating = false
         errorMessage = message || "Contraseña incorrecta"
         shakePass()
-        clearPasswordTimer.restart()
+        showErrorMessage.restart()
+        clearPassword.restart()
     }
 
     /// Notifica éxito de autenticación desde el demonio SDDM
@@ -68,12 +69,20 @@ Rectangle {
     }
 
     Timer {
-        id: clearPasswordTimer
+        id: showErrorMessage
         interval: 2500
         repeat: false
         onTriggered: {
-            passwordInput.text = ""
             loginPrompt.errorMessage = ""
+        }
+    }
+
+    Timer {
+        id: clearPassword
+        interval: 100
+        repeat: false
+        onTriggered: {
+            passwordInput.text = ""
         }
     }
 

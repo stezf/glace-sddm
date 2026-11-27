@@ -18,7 +18,7 @@ Rectangle {
     }
 
     /// Opciones de entorno gráfico disponibles por defecto (fallback).
-    property var fallbackOptions: ["1", "2", "3", "4", "5"]
+    property var fallbackOptions: ["i3", "MangoWM", "Hyprland", "KDE Plasma", "Cinnamon"]
 
     /// Detecta si SDDM expone sessionModel con sesiones disponibles.
     readonly property bool hasSessionModel: typeof sessionModel !== "undefined" && sessionModel !== null && (sessionModel.rowCount ? sessionModel.rowCount() > 0 : (sessionModel.count ? sessionModel.count > 0 : false))
@@ -39,7 +39,7 @@ Rectangle {
 
     /// Dimensiones de cada tarjeta de sesión en el carrusel vertical.
     property int itemWidth: 260
-    property int itemHeight: 32
+    property int itemHeight: 30
 
     /// Desplazamiento horizontal del carrusel (solo eje X).
     /// Úsalo desde fuera para mover el carrusel lateralmente; se anima con InOutQuad.
@@ -53,7 +53,7 @@ Rectangle {
         clip: true
 
         Repeater {
-            model: environmentSelector.hasSessionModel ? sessionModel : environmentSelector.fallbackOptions
+            model:/*environmentSelector.hasSessionModel ? sessionModel :*/ environmentSelector.fallbackOptions
 
             Rectangle {
                 id: envItem
