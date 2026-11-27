@@ -573,3 +573,5 @@ Rectangle {
         }
     }
 }
+
+// modificar los comentarios a algo mas cortos y en ingles, TODO.
