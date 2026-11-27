@@ -1,24 +1,21 @@
 <h1 align="center">Glace SDDM</h1>
 <div align="center">
 
-<table>
-  <tr>
-    <td align="center"><img src="../overview/screen.png" alt="Glace SDDM main view" width="200"/></td>
-    <td align="center"><img src="../overview/Screen2.png" alt="Glace SDDM login view" width="200"/></td>
-    <td align="center"><img src="../overview/Screen3.png" alt="Glace SDDM wallpaper shader" width="200"/></td>
-    <td align="center"><img src="../overview/Screen4.png" alt="Glace SDDM QuickDock" width="200"/></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../overview/login.png" alt="Glace SDDM login prompt" width="200"/></td>
-    <td align="center"><img src="../overview/login2.png" alt="Glace SDDM unlock flow" width="200"/></td>
-    <td align="center"><img src="../overview/login3.png" alt="Glace" width="200"/></td>
-    <td align="center"><img src="../overview/login4.png" alt="Glace SDDM key language" width="200"/></td>
-  </tr>
-</table>
-
+<div align="center">
+  <img src="../overview/screen.png" width="23%" alt="Lock Screen" />
+  <img src="../overview/Screen2.png" width="23%" alt="Login Screen" />
+  <img src="../overview/Screen3.png" width="23%" />
+  <img src="../overview/Screen4.png" width="23%" />
 </div>
 
----
+<div align="center">
+  <img src="../overview/login3.png" width="23%" />
+  <img src="../overview/login4.png" width="23%" />
+  <img src="../overview/login.png" width="23%" />
+  <img src="../overview/login2.png" width="23%" />
+</div>
+
+</div>
 
 ## Install
 
