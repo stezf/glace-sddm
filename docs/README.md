@@ -57,19 +57,19 @@ Requires: `sudo`, and `systemd` user services.
 
 The theme is a Qt 6 / QML declarative greeter. Make sure you have installed:
 
-<img src="../src/quickshell/assets/icons/extra/arch.svg" width="5%"/>
+<img src="../src/quickshell/assets/icons/extra/arch.svg" width="4%"/>
 
 ```bash 
 sudo pacman -S sddm qt6-declarative 
 ```
 <br>
-<img src="../src/quickshell/assets/icons/extra/red-hat-1.svg" width="5%"/>
+<img src="../src/quickshell/assets/icons/extra/red-hat-1.svg" width="4%"/>
 
 ```bash 
 sudo dnf install sddm qt6-qtdeclarative 
 ```
 <br>
-<img src="../src/quickshell/assets/icons/extra/nix.png" width="5%"/>
+<img src="../src/quickshell/assets/icons/extra/nix.png" width="4%"/>
 
 
 ```bash 
@@ -77,7 +77,7 @@ environment.systemPackages = [ pkgs.qt6.qtdeclarative ];
 sudo nixos-rebuild switch
 ```
 <br>
-<img src="../src/quickshell/assets/icons/extra/debian.png" width="5%"/>
+<img src="../src/quickshell/assets/icons/extra/debian.png" width="4%"/>
 
 ```bash 
 sudo apt install sddm qtdeclarative6-qtquick2-plugin 
