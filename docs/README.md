@@ -46,7 +46,7 @@ yay -S glace-sddm
 Run the Bash installer located in `src/scripts/setup/`:
 
 ```bash
-git clone https://github.com/stezf/glace-sddm.git
+git clone https://github.com/stezf/glace-sddm.git || git clone git@github:stezf/glace-sddm.git
 
 cd glace-sddm/src/scripts/setup
 sudo ./install.sh
