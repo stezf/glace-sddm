@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Glace SDDM uninstaller (Bash).
-# Elimina los assets del tema y restaura la configuración de SDDM.
+# Removes theme assets and restores SDDM configuration.
 
 set -euo pipefail
 
@@ -17,26 +17,26 @@ SDDM_CONF="/etc/sddm.conf"
 
 echo "Uninstalling Glace SDDM theme..."
 
-# --- Operaciones de usuario (sin sudo) ---
+# --- User-level operations (without sudo) ---
 if [ -d "$INSTALL_ROOT" ]; then
     rm -rf "$INSTALL_ROOT"
     echo "Removed $INSTALL_ROOT"
 fi
 
-# Remover kxkbrc si fue instalado por este tema
+# Remove kxkbrc if it was installed by this theme
 if [ -f "$CONFIG_HOME/.kxkbrc-installed" ]; then
     rm -f "$CONFIG_HOME/kxkbrc"
     rm -f "$CONFIG_HOME/.kxkbrc-installed"
     echo "Removed kxkbrc configuration."
 fi
 
-# --- Operaciones de sistema (requieren sudo) ---
+# --- System-level operations (require sudo) ---
 if [ -d "$THEME_DIR" ]; then
     sudo rm -rf "$THEME_DIR"
     echo "Removed theme $THEME_DIR"
 fi
 
-# Restaurar /etc/sddm.conf si apunta a nuestro tema
+# Restore /etc/sddm.conf if it points to our theme
 if [ -f "$SDDM_CONF" ] && grep -q "glace-sddm" "$SDDM_CONF" 2>/dev/null; then
     sudo tee "$SDDM_CONF" > /dev/null <<EOF
 [Theme]
@@ -47,4 +47,4 @@ EOF
 fi
 
 echo ""
-echo "uninstalled Glace-sddm."
+echo "Uninstalled Glace SDDM."
