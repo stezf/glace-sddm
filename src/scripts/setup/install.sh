@@ -23,22 +23,27 @@ echo "Installing Glace SDDM theme..."
 mkdir -p "$INSTALL_ROOT"
 mkdir -p "$SERVICE_DIR"
 
-# Copy assets from src/ to /.config/glace-sddm/
 cp -r "$ROOT_DIR/src/"* "$INSTALL_ROOT/"
 
 # --- System-level operations (require sudo) ---
-if ! sudo -n true 2>/dev/null; then
-    echo "Sudo privileges are required to install system files."
-    echo "Run: sudo ./install.sh  or provide your password when prompted."
+# Detect if we are already root to avoid nested sudo inside sudo.
+if [ "$EUID" -eq 0 ]; then
+    SUDO=""
+else
+    SUDO="sudo"
+    if ! sudo -n true 2>/dev/null; then
+        echo "Sudo privileges are required to install system files."
+        echo "Run: sudo ./install.sh  or provide your password when prompted."
+    fi
 fi
 
-sudo mkdir -p "$THEME_DIR/sddm"
-sudo cp "$ROOT_DIR/src/sddm/Main.qml" "$THEME_DIR/sddm/Main.qml"
-sudo cp "$ROOT_DIR/src/metadata.desktop" "$THEME_DIR/metadata.desktop"
-sudo cp "$ROOT_DIR/src/theme.conf" "$THEME_DIR/theme.conf"
+$SUDO mkdir -p "$THEME_DIR/sddm"
+$SUDO cp "$ROOT_DIR/src/sddm/Main.qml" "$THEME_DIR/sddm/Main.qml"
+$SUDO cp "$ROOT_DIR/src/metadata.desktop" "$THEME_DIR/metadata.desktop"
+$SUDO cp "$ROOT_DIR/src/theme.conf" "$THEME_DIR/theme.conf"
 
 # Write /etc/sddm.conf
-sudo tee "$SDDM_CONF" > /dev/null <<EOF
+$SUDO tee "$SDDM_CONF" > /dev/null <<EOF
 [Theme]
 ThemeDir=$SDDM_THEME_ROOT
 Current=glace-sddm

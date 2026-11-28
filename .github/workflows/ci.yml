@@ -49,6 +49,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Install Qt6 development packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qt6-base-dev
+
       - name: Build C++ userDelegate plugin (qmake6)
         id: build-cpp
         run: |
@@ -110,7 +115,7 @@ jobs:
           XDG_DATA_HOME="$tmp/.local/share" \
           SDDM_THEME_ROOT="$tmp/themes" \
           GLACE_SHELL_SKIP_SERVICE=1 \
-            sudo ./src/scripts/setup/install.sh
+            sudo -E ./src/scripts/setup/install.sh
           test -f "$tmp/.config/systemd/user/glace-ipc.service" || true
           test -f "$tmp/themes/glace-sddm/metadata.desktop"
           test -f "$tmp/themes/glace-sddm/sddm/Main.qml"
@@ -119,6 +124,6 @@ jobs:
           XDG_DATA_HOME="$tmp/.local/share" \
           SDDM_THEME_ROOT="$tmp/themes" \
           GLACE_SHELL_SKIP_SERVICE=1 \
-            sudo ./src/scripts/setup/uninstall.sh
+            sudo -E ./src/scripts/setup/uninstall.sh
           test ! -d "$tmp/.config/glace-sddm"
           test ! -d "$tmp/themes/glace-sddm"
