@@ -71,7 +71,7 @@ EOF
     cp -r src/fonts "${pkgdir}/usr/share/glace-sddm/"
     cp -r src/config "${pkgdir}/usr/share/glace-sddm/" 2>/dev/null || true
 
-    # Scripts (maintenance modules) - EXCLUYE target/ de Rust para no hinchar el paquete
+    # Scripts (maintenance modules) - exclude Rust target/ to avoid bloating the package
     rm -rf src/scripts/modules/ipc/target
     cp -r src/scripts "${pkgdir}/usr/share/glace-sddm/scripts"
 

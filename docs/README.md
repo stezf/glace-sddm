@@ -55,7 +55,7 @@ Requires: `sudo`, and `systemd` user services.
 
 ### Runtime dependencies
 
-The theme is a Qt 6 / QML declarative greeter. make sure you have installed:
+The theme is a Qt 6 / QML declarative greeter. Make sure you have installed:
 
 <img src="../src/quickshell/assets/icons/extra/arch.svg" width="5%"/>
 
@@ -66,7 +66,7 @@ sudo pacman -S sddm qt6-declarative
 <img src="../src/quickshell/assets/icons/extra/red-hat-1.svg" width="5%"/>
 
 ```bash 
-sudo dnf install sddm qt6-declarative 
+sudo dnf install sddm qt6-qtdeclarative 
 ```
 <br>
 <img src="../src/quickshell/assets/icons/extra/nix.png" width="5%"/>
@@ -80,7 +80,7 @@ sudo nixos-rebuild switch
 <img src="../src/quickshell/assets/icons/extra/debian.png" width="5%"/>
 
 ```bash 
-sudo apt install sddm qt6-declarative 
+sudo apt install sddm qtdeclarative6-qtquick2-plugin 
 ```
 
 `qt6-declarative` pulls in `qt6-base` and the QML engine required by the theme.
@@ -99,12 +99,12 @@ Defined from the theme's actual appearance and behavior:
 | Login prompt | Centered user avatar, password field, Caps Lock indicator, and automatic return to the main view after inactivity. |
 | QuickDock | Bottom-right dock with Suspend / Restart / Power actions; collapses on click. |
 | System indicators | Battery pill (sysfs) top-right; keyboard/layout toggle bottom-left (`Meta+Space`). |
-| Authentication | Native SDDM login (power actions via `sddm` API); optional local HTTP bridge fallback (`127.0.0.1:18765`) for development/testing. |
+| Authentication | Native SDDM login (power actions via `sddm` API); optional Rust local HTTP bridge fallback (`127.0.0.1:18765`) for development/testing. |
 | Backend | Rust IPC daemon (`glace-ipc`) managed by a systemd user service; optional, used for development and `--test-mode` only. |
 | Greeter stack | Qt 6 / QML declarative greeter; activated through `/etc/sddm.conf` (`Current=glace-sddm`). |
 
 ---
 
-## License
+## GNU License
 
 Distributed under the **GNU General Public License v3.0 (GPL-3.0-or-later)**.

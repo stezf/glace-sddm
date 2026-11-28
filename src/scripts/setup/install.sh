@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Glace SDDM installer (Bash).
-# Copia los assets del tema y escribe la configuración de SDDM.
-# Las operaciones de usuario se hacen sin sudo; las de sistema usan sudo internamente.
+# Copies theme assets and writes SDDM configuration.
+# User-level operations run without sudo; system operations use sudo internally.
 
 set -euo pipefail
 
@@ -19,17 +19,17 @@ SDDM_CONF="/etc/sddm.conf"
 
 echo "Installing Glace SDDM theme..."
 
-# --- Operaciones de usuario (sin sudo) ---
+# --- User-level operations (without sudo) ---
 mkdir -p "$INSTALL_ROOT"
 mkdir -p "$SERVICE_DIR"
 
-# Copiar assets de src/ a ~/.config/glace-sddm/
+# Copy assets from src/ to /.config/glace-sddm/
 cp -r "$ROOT_DIR/src/"* "$INSTALL_ROOT/"
 
-# --- Operaciones de sistema (requieren sudo) ---
+# --- System-level operations (require sudo) ---
 if ! sudo -n true 2>/dev/null; then
-    echo "Se requieren privilegios de sudo para instalar el tema en el sistema."
-    echo "Ejecute: sudo ./install.sh  o proporcione su contraseña cuando se lo pida."
+    echo "Sudo privileges are required to install system files."
+    echo "Run: sudo ./install.sh  or provide your password when prompted."
 fi
 
 sudo mkdir -p "$THEME_DIR/sddm"
@@ -37,7 +37,7 @@ sudo cp "$ROOT_DIR/src/sddm/Main.qml" "$THEME_DIR/sddm/Main.qml"
 sudo cp "$ROOT_DIR/src/metadata.desktop" "$THEME_DIR/metadata.desktop"
 sudo cp "$ROOT_DIR/src/theme.conf" "$THEME_DIR/theme.conf"
 
-# Escribir /etc/sddm.conf
+# Write /etc/sddm.conf
 sudo tee "$SDDM_CONF" > /dev/null <<EOF
 [Theme]
 ThemeDir=$SDDM_THEME_ROOT
@@ -51,5 +51,5 @@ if [ -f "$POST_INSTALL" ]; then
 fi
 
 echo ""
-echo "Instalación completa."
-echo "Reinicie SDDM o cierre sesión y vuelva a entrar para aplicar el tema."
+echo "Installation complete."
+echo "Restart SDDM or log out and back in to apply the theme."
