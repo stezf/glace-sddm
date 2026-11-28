@@ -45,3 +45,6 @@ src/quickshell/components/cpp/Makefile
 src/quickshell/components/cpp/.qmake.stash
 src/quickshell/components/cpp/moc_*.cpp
 src/quickshell/components/cpp/moc_predefs.h
+
+# to-do
+TODOs.md

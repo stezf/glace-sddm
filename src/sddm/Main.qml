@@ -572,5 +572,3 @@ Rectangle {
         }
     }
 }
-
-// translate comments into shorter English, TODO.
