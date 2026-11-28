@@ -24,11 +24,6 @@ jobs:
           VERSION=${GITHUB_REF_NAME#v}
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.24'
-
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
@@ -39,11 +34,10 @@ jobs:
           cd src/scripts/modules/ipc
           cargo build --release
 
-      - name: Build setup tools (Go)
+      - name: Build portability-check (Go)
         run: |
-          cd src/scripts/setup/install && go build -o Install .
-          cd ../../uninstall && go build -o Uninstall .
-          cd ../../maintenance/portability-check && go build -o portability .
+          cd src/scripts/maintenance/portability-check
+          go build -o portability .
 
       - name: Create source tarball
         run: |
@@ -63,8 +57,6 @@ jobs:
           VERSION=${{ steps.get_version.outputs.version }}
           sha256sum glace-sddm-${VERSION}.tar.gz > glace-sddm-${VERSION}.tar.gz.sha256
           sha256sum src/scripts/modules/ipc/target/release/glace-ipc > glace-ipc-${VERSION}.sha256
-          sha256sum src/scripts/setup/install/Install > glace-install-${VERSION}.sha256
-          sha256sum src/scripts/setup/uninstall/Uninstall > glace-uninstall-${VERSION}.sha256
           sha256sum src/scripts/maintenance/portability-check/portability > glace-portability-check-${VERSION}.sha256
 
       - name: Upload artifacts
@@ -75,8 +67,6 @@ jobs:
             glace-sddm-${{ steps.get_version.outputs.version }}.tar.gz
             glace-sddm-${{ steps.get_version.outputs.version }}.tar.gz.sha256
             glace-ipc-${{ steps.get_version.outputs.version }}.sha256
-            glace-install-${{ steps.get_version.outputs.version }}.sha256
-            glace-uninstall-${{ steps.get_version.outputs.version }}.sha256
             glace-portability-check-${{ steps.get_version.outputs.version }}.sha256
 
 
@@ -177,6 +167,4 @@ jobs:
             glace-sddm-*.tar.gz
             glace-sddm-*.tar.gz.sha256
             glace-ipc-*.sha256
-            glace-install-*.sha256
-            glace-uninstall-*.sha256
             glace-portability-check-*.sha256
