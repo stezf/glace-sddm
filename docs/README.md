@@ -17,6 +17,18 @@
 
 </div>
 
+<h3 align="center">A modern Light-Neumorphism SDDM theme for Glacé Shell</h3>
+
+<div align="center">
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-red.svg)](LICENSE)
+[![Portability](https://github.com/stezf/glace-sddm/actions/workflows/portability.yml/badge.svg)](https://github.com/stezf/glace-sddm/actions/workflows/portability.yml)
+![SDDM Theme](https://img.shields.io/badge/theme-SDDM-2ea3f5.svg)
+![Qt Quick](https://img.shields.io/badge/Qt-Quick%20%2F%20QML-41cd52.svg)
+![Status](https://img.shields.io/badge/status-active-green.svg)
+
+</div>
+
 ## Install
 
 ### From the AUR
@@ -27,7 +39,7 @@ Install from the Arch User Repository (AUR):
 yay -S glace-sddm
 ```
 
-> **Temporarily inactive** — Publication and installation of `glace-sddm` from the AUR are currently suspended due to an active AUR block on multi-account generation. The `yay -S glace-sddm` command will not work until the block is lifted.
+> **Temporarily inactive** — Publication and installation of `glace-sddm` from the AUR are currently suspended due to an active AUR block on multi-account generation. 🤦🏻 The `yay -S glace-sddm` command will not work until the block is lifted.
 
 ### Manual installation
 
@@ -83,7 +95,7 @@ sudo nixos-rebuild switch
 sudo apt install sddm qtdeclarative6-qtquick2-plugin 
 ```
 
-`qt6-declarative` pulls in `qt6-base` and the QML engine required by the theme.
+`qt6-declarative` pulls in `qt6-base` and the QML engine required by the theme, which includes `qmake6` for building the optional C++ `userDelegate` plugin.
 
 ---
 

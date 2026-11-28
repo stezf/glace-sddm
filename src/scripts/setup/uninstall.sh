@@ -17,7 +17,7 @@ SDDM_CONF="/etc/sddm.conf"
 
 echo "Uninstalling Glace SDDM theme..."
 
-# --- User-level operations (without sudo) ---
+# - User-level operations (without sudo) -
 if [ -d "$INSTALL_ROOT" ]; then
     rm -rf "$INSTALL_ROOT"
     echo "Removed $INSTALL_ROOT"
@@ -30,7 +30,7 @@ if [ -f "$CONFIG_HOME/.kxkbrc-installed" ]; then
     echo "Removed kxkbrc configuration."
 fi
 
-# --- System-level operations (require sudo) ---
+# - System-level operations (require sudo) -
 if [ -d "$THEME_DIR" ]; then
     sudo rm -rf "$THEME_DIR"
     echo "Removed theme $THEME_DIR"
@@ -44,6 +44,14 @@ ThemeDir=/usr/share/sddm/themes
 Current=
 EOF
     echo "Reset $SDDM_CONF (glace-sddm theme removed)."
+fi
+
+# - userDelegate plugin removal -
+CPP_PLUGIN_DEST="/usr/lib/qt6/qml/com/glace/userdelegate"
+if [ -d "$CPP_PLUGIN_DEST" ]; then
+    sudo rm -f "$CPP_PLUGIN_DEST/libcom.glace.userdelegate.so"
+    sudo rm -f "$CPP_PLUGIN_DEST/qmldir"
+    echo "Removed C++ userDelegate plugin from $CPP_PLUGIN_DEST"
 fi
 
 echo ""

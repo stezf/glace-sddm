@@ -19,13 +19,13 @@ SDDM_CONF="/etc/sddm.conf"
 
 echo "Installing Glace SDDM theme..."
 
-# --- User-level operations (without sudo) ---
+# - User-level operations (without sudo) -
 mkdir -p "$INSTALL_ROOT"
 mkdir -p "$SERVICE_DIR"
 
 cp -r "$ROOT_DIR/src/"* "$INSTALL_ROOT/"
 
-# --- System-level operations (require sudo) ---
+# - System-level operations (require sudo) -
 # Detect if we are already root to avoid nested sudo inside sudo.
 if [ "$EUID" -eq 0 ]; then
     SUDO=""
@@ -49,7 +49,20 @@ ThemeDir=$SDDM_THEME_ROOT
 Current=glace-sddm
 EOF
 
-# --- Post-install ---
+# - userDelegate plugin -
+CPP_PLUGIN_SRC="$ROOT_DIR/src/quickshell/components/cpp"
+CPP_PLUGIN_DEST="/usr/lib/qt6/qml/com/glace/userdelegate"
+if [ -f "$CPP_PLUGIN_SRC/userdelegate.pro" ] && command -v qmake6 >/dev/null 2>&1; then
+    echo "Installing C++ userDelegate plugin..."
+    (cd "$CPP_PLUGIN_SRC" && qmake6 userdelegate.pro && make -j"$(nproc)")
+    $SUDO mkdir -p "$CPP_PLUGIN_DEST"
+    $SUDO cp "$CPP_PLUGIN_SRC/libcom.glace.userdelegate.so" "$CPP_PLUGIN_DEST/"
+    $SUDO cp "$CPP_PLUGIN_SRC/qmldir" "$CPP_PLUGIN_DEST/"
+elif [ -f "$CPP_PLUGIN_SRC/userdelegate.pro" ]; then
+    echo "Warning: qmake6 not found; skipping C++ userDelegate plugin installation."
+fi
+
+# - Post-install -
 POST_INSTALL="$SCRIPT_DIR/post-install.sh"
 if [ -f "$POST_INSTALL" ]; then
     bash "$POST_INSTALL"
