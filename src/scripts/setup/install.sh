@@ -23,7 +23,6 @@ echo "Installing Glace SDDM theme..."
 mkdir -p "$INSTALL_ROOT"
 mkdir -p "$SERVICE_DIR"
 
-# Copy assets from src/ to ~/.config/glace-sddm/
 cp -r "$ROOT_DIR/src/"* "$INSTALL_ROOT/"
 
 # --- System-level operations (require sudo) ---
