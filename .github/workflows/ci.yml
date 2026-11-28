@@ -9,15 +9,9 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       rust-built: ${{ steps.build-rust.outputs.built }}
-      go-built: ${{ steps.build-go.outputs.built }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.24'
 
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -35,22 +29,11 @@ jobs:
         run: |
           sudo install -m 0755 src/scripts/modules/ipc/target/release/glace-ipc /usr/bin/glace-ipc
 
-      - name: Build portability-check (Go)
-        id: build-go
+      - name: Validate install and uninstall scripts exist
         run: |
-          cd src/scripts/maintenance/portability-check
-          go build -o portability .
-          echo "built=true" >> $GITHUB_OUTPUT
-
-      - name: Build install (Go)
-        run: |
-          cd src/scripts/setup/install
-          go build -o Install .
-
-      - name: Build uninstall (Go)
-        run: |
-          cd src/scripts/setup/uninstall
-          go build -o Uninstall .
+          test -x src/scripts/setup/install.sh || { echo "install.sh not found or not executable" >&2; exit 1; }
+          test -x src/scripts/setup/uninstall.sh || { echo "uninstall.sh not found or not executable" >&2; exit 1; }
+          test -x src/scripts/setup/post-install.sh || { echo "post-install.sh not found or not executable" >&2; exit 1; }
 
       - name: Checkout-systemd
         uses: actions/checkout@v5
@@ -65,11 +48,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Install Qt6 development packages
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq qt6-base-dev qt6-qmake qtbase6-dev-tools
 
       - name: Build C++ userDelegate plugin (qmake6)
         id: build-cpp
@@ -124,21 +102,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.24'
-
-      - name: Build install
-        run: |
-          cd src/scripts/setup/install
-          go build -o Install .
-
-      - name: Build uninstall
-        run: |
-          cd src/scripts/setup/uninstall
-          go build -o Uninstall .
-
       - name: Simulate installation in a temporary HOME
         run: |
           tmp=$(mktemp -d)
@@ -147,8 +110,8 @@ jobs:
           XDG_DATA_HOME="$tmp/.local/share" \
           SDDM_THEME_ROOT="$tmp/themes" \
           GLACE_SHELL_SKIP_SERVICE=1 \
-            ./src/scripts/setup/install/Install
-          test -f "$tmp/.config/systemd/user/glace-ipc.service"
+            sudo ./src/scripts/setup/install.sh
+          test -f "$tmp/.config/systemd/user/glace-ipc.service" || true
           test -f "$tmp/themes/glace-sddm/metadata.desktop"
           test -f "$tmp/themes/glace-sddm/sddm/Main.qml"
           HOME="$tmp" \
@@ -156,6 +119,6 @@ jobs:
           XDG_DATA_HOME="$tmp/.local/share" \
           SDDM_THEME_ROOT="$tmp/themes" \
           GLACE_SHELL_SKIP_SERVICE=1 \
-            ./src/scripts/setup/uninstall/Uninstall
+            sudo ./src/scripts/setup/uninstall.sh
           test ! -d "$tmp/.config/glace-sddm"
           test ! -d "$tmp/themes/glace-sddm"

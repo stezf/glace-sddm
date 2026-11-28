@@ -2,12 +2,12 @@
 pkgname=glace-sddm
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Glacé SDDM - Modern Neumorphism SDDM theme with Rust IPC backend and Go setup"
+pkgdesc="Glacé SDDM - Modern Neumorphism SDDM theme with Rust IPC backend and Bash setup"
 arch=('x86_64')
 url="https://github.com/stezf/glace-sddm"
 license=('GPL-3.0-or-later')
 depends=('sddm' 'systemd' 'qt6-declarative')
-makedepends=('rust' 'go' 'cargo' 'git')
+makedepends=('rust' 'cargo' 'git')
 source=("git+https://github.com/stezf/glace-sddm.git#tag=v${pkgver}"
         "glace-sddm.install")
 sha256sums=('SKIP'
@@ -27,17 +27,6 @@ build() {
     cargo build --release --offline 2>/dev/null || cargo build --release
     cd ../../../..
 
-    # Build Go setup tools
-    # install
-    cd src/scripts/setup/install
-    go build -o Install .
-    cd ../../../..
-
-    # uninstall
-    cd src/scripts/setup/uninstall
-    go build -o Uninstall .
-    cd ../../../..
-
     # portability-check
     cd src/scripts/maintenance/portability-check
     go build -o portability .
@@ -51,11 +40,6 @@ package() {
     install -Dm 0755 src/scripts/modules/ipc/target/release/glace-ipc \
         "${pkgdir}/usr/bin/glace-ipc"
 
-    # Install Go setup binaries
-    install -Dm 0755 src/scripts/setup/install/Install \
-        "${pkgdir}/usr/bin/glace-install"
-    install -Dm 0755 src/scripts/setup/uninstall/Uninstall \
-        "${pkgdir}/usr/bin/glace-uninstall"
     install -Dm 0755 src/scripts/maintenance/portability-check/portability \
         "${pkgdir}/usr/bin/glace-portability-check"
 
@@ -115,8 +99,8 @@ Glacé Shell SDDM Theme - Installation Notes
    systemctl --user enable --now glace-ipc.service
 
 4. Setup tools available:
-   glace-install   - Install dotfiles and theme
-   glace-uninstall - Remove dotfiles and theme
+   ./src/scripts/setup/install.sh   - Install dotfiles and theme
+   ./src/scripts/setup/uninstall.sh - Remove dotfiles and theme
    glace-portability-check - Verify no hardcoded user paths
 
 5. And finally, restart SDDM or log out and back in to apply the SDDM theme!

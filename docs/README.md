@@ -29,29 +29,61 @@ yay -S glace-sddm
 
 > **Temporarily inactive** — Publication and installation of `glace-sddm` from the AUR are currently suspended due to an active AUR block on multi-account generation. The `yay -S glace-sddm` command will not work until the block is lifted.
 
-### Manual installation (Go installer)
+### Manual installation
 
-Build and run the Go installer located in `src/scripts/setup/install/`:
+Run the Bash installer located in `src/scripts/setup/`:
 
 ```bash
 git clone https://github.com/stezf/glace-sddm.git
-cd glace-sddm
 
-cd src/scripts/setup/install
-go build -o Install .
-
-cd ../../scripts/modules/ipc
-cargo build --release
-cd ../setup/install
-
-sudo ./Install
+cd glace-sddm/src/scripts/setup
+sudo ./install.sh
 ```
 
-The installer copies theme assets to `~/.config/glace-sddm/`, installs the SDDM theme to `/usr/share/sddm/themes/glace-sddm/`, writes `/etc/sddm.conf`, installs the `glace-ipc` backend binary and systemd user service, and enables the service.
+uninstall:
 
-Requires: `go`, `rust`/`cargo`, `sudo`, and `systemd` user services.
+```bash
+cd glace-sddm/src/scripts/setup
+sudo ./uninstall.sh
+```
+
+The installer copies theme assets to `/.config/glace-sddm/`, installs the SDDM theme to `/usr/share/sddm/themes/glace-sddm/`, and writes `/etc/sddm.conf`.
+
+Requires: `sudo`, and `systemd` user services.
 
 > After installation, restart SDDM or log out and back in to apply the theme.
+
+### Runtime dependencies
+
+The theme is a Qt 6 / QML declarative greeter. make sure you have installed:
+
+<img src="../src/quickshell/assets/icons/extra/arch.svg" width="5%"/>
+
+```bash 
+sudo pacman -S sddm qt6-declarative 
+```
+<br>
+<img src="../src/quickshell/assets/icons/extra/red-hat-1.svg" width="5%"/>
+
+```bash 
+sudo dnf install sddm qt6-declarative 
+```
+<br>
+<img src="../src/quickshell/assets/icons/extra/nix.png" width="5%"/>
+
+
+```bash 
+environment.systemPackages = [ pkgs.qt6.qtdeclarative ];
+sudo nixos-rebuild switch
+```
+<br>
+<img src="../src/quickshell/assets/icons/extra/debian.png" width="5%"/>
+
+```bash 
+sudo apt install sddm qt6-declarative 
+```
+
+`qt6-declarative` pulls in `qt6-base` and the QML engine required by the theme.
 
 ---
 
@@ -67,8 +99,8 @@ Defined from the theme's actual appearance and behavior:
 | Login prompt | Centered user avatar, password field, Caps Lock indicator, and automatic return to the main view after inactivity. |
 | QuickDock | Bottom-right dock with Suspend / Restart / Power actions; collapses on click. |
 | System indicators | Battery pill (sysfs) top-right; keyboard/layout toggle bottom-left (`Meta+Space`). |
-| Authentication | Native SDDM login with a local HTTP bridge fallback (`127.0.0.1:18765`) for power actions. |
-| Backend | Rust IPC daemon (`glace-ipc`) managed by a systemd user service. |
+| Authentication | Native SDDM login (power actions via `sddm` API); optional local HTTP bridge fallback (`127.0.0.1:18765`) for development/testing. |
+| Backend | Rust IPC daemon (`glace-ipc`) managed by a systemd user service; optional, used for development and `--test-mode` only. |
 | Greeter stack | Qt 6 / QML declarative greeter; activated through `/etc/sddm.conf` (`Current=glace-sddm`). |
 
 ---
