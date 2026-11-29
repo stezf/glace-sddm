@@ -29,45 +29,7 @@
 
 </div>
 
-## Install
-
-### From the AUR
-
-Install from the Arch User Repository (AUR):
-
-```bash
-yay -S glace-sddm
-```
-
-> **Temporarily inactive** — Publication and installation of `glace-sddm` from the AUR are currently suspended due to an active AUR block on multi-account generation. 🤦🏻 The `yay -S glace-sddm` command will not work until the block is lifted.
-
-### Manual installation
-
-Run the Bash installer located in `src/scripts/setup/`:
-
-```bash
-git clone https://github.com/stezf/glace-sddm.git || git clone git@github:stezf/glace-sddm.git
-
-cd glace-sddm/src/scripts/setup
-sudo ./install.sh
-```
-
-uninstall:
-
-```bash
-cd glace-sddm/src/scripts/setup
-sudo ./uninstall.sh
-```
-
-The installer copies the SDDM theme and all its assets (quickshell, shaders, wallpapers, fonts) to `/usr/share/sddm/themes/glace-sddm/`, and writes `/etc/sddm.conf`.
-
-Requires: `sudo`.
-
-If you want the optional C++ `userDelegate` plugin built and installed, make sure `qmake6` is available (provided by `qt6-base` / `qt6-base-dev` / `qt6-qtbase-devel` depending on your distro).
-
-> After installation, restart SDDM or log out and back in to apply the theme.
-
-### Runtime dependencies
+# Runtime dependencies
 
 The theme is a Qt 6 / QML declarative greeter. Make sure you have installed:
 
@@ -99,7 +61,7 @@ sudo apt install sddm qtdeclarative6-qtquick2-plugin
 
 `qt6-declarative` pulls in `qt6-base` and the QML engine required by the theme, which includes `qmake6` for building the optional C++ `userDelegate` plugin.
 
-### C++ plugin dependencies (optional)
+## C++ plugin dependencies
 
 To build and install the C++ `userDelegate` plugin, you need `qmake6` and the Qt Quick module:
 
@@ -128,7 +90,46 @@ sudo nixos-rebuild switch
 sudo apt install qt6-base-dev qt6-declarative-dev
 ```
 
-If these are missing, the installer will skip the C++ plugin installation with a warning and continue normally.
+If these are missing, the installer will skip the C++ plugin installation with a warning and continue normally, but with a potential risk that the sddm fails in runtime
+
+
+# Install
+
+## From the AUR
+
+Install from the Arch User Repository (AUR):
+
+```bash
+yay -S glace-sddm
+```
+
+> **Temporarily inactive** — Publication and installation of `glace-sddm` from the AUR are currently suspended due to an active AUR block on multi-account generation. 🤦🏻 The `yay -S glace-sddm` command will not work until the block is lifted.
+
+## Manual installation
+
+Run the Bash installer located in `src/scripts/setup/`:
+
+```bash
+git clone https://github.com/stezf/glace-sddm.git || git clone git@github:stezf/glace-sddm.git
+
+cd glace-sddm/src/scripts/setup
+sudo ./install.sh
+```
+
+uninstall:
+
+```bash
+cd glace-sddm/src/scripts/setup
+sudo ./uninstall.sh
+```
+
+The installer copies the SDDM theme and all its assets (quickshell, shaders, wallpapers, fonts) to `/usr/share/sddm/themes/glace-sddm/`, and writes `/etc/sddm.conf`.
+
+Requires: `sudo`.
+
+If you want the optional C++ `userDelegate` plugin built and installed, make sure `qmake6` is available (provided by `qt6-base` / `qt6-base-dev` / `qt6-qtbase-devel` depending on your distro).
+
+> After installation, restart SDDM or log out and back in to apply the theme.
 
 ---
 
