@@ -173,10 +173,12 @@ Rectangle {
         // HoverHandler: show pointing hand over the catch-all click area.
         // Declared after MouseArea so it is visually on top for cursor purposes,
         // but does not consume click events.
-        HoverHandler {
+        Item {
             anchors.fill: parent
             z: 1001
-            cursorShape: Qt.PointingHandCursor
+            HoverHandler {
+                cursorShape: Qt.PointingHandCursor
+            }
         }
 
         Item {
