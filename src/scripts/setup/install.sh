@@ -49,13 +49,32 @@ EOF
 
 # --- C++ userDelegate plugin ---
 CPP_PLUGIN_SRC="$ROOT_DIR/src/quickshell/components/cpp"
-CPP_PLUGIN_DEST="/usr/lib/qt6/qml/com/glace/userdelegate"
+
+# Detect Qt6 QML installation path (lib or lib64 depending on distro)
+QML_QT6_DIR=""
+for candidate in "/usr/lib64/qt6/qml" "/usr/lib/qt6/qml"; do
+    if [ -d "$candidate" ] && ls "$candidate"/QtCore "$candidate"/QtQml >/dev/null 2>&1; then
+        QML_QT6_DIR="$candidate"
+        break
+    fi
+done
+
+CPP_PLUGIN_DEST=""
+if [ -n "$QML_QT6_DIR" ]; then
+    CPP_PLUGIN_DEST="$QML_QT6_DIR/com/glace/userdelegate"
+fi
+
 if [ -f "$CPP_PLUGIN_SRC/userdelegate.pro" ] && command -v qmake6 >/dev/null 2>&1; then
     echo "Installing C++ userDelegate plugin..."
     (cd "$CPP_PLUGIN_SRC" && qmake6 userdelegate.pro && make -j"$(nproc)")
-    $SUDO mkdir -p "$CPP_PLUGIN_DEST"
-    $SUDO cp "$CPP_PLUGIN_SRC/libcom.glace.userdelegate.so" "$CPP_PLUGIN_DEST/"
-    $SUDO cp "$CPP_PLUGIN_SRC/qmldir" "$CPP_PLUGIN_DEST/"
+    if [ -n "$CPP_PLUGIN_DEST" ]; then
+        $SUDO mkdir -p "$CPP_PLUGIN_DEST"
+        $SUDO cp "$CPP_PLUGIN_SRC/libcom.glace.userdelegate.so" "$CPP_PLUGIN_DEST/"
+        $SUDO cp "$CPP_PLUGIN_SRC/qmldir" "$CPP_PLUGIN_DEST/"
+        echo "C++ plugin installed to $CPP_PLUGIN_DEST"
+    else
+        echo "Warning: Could not detect Qt6 QML module path; skipping C++ plugin installation."
+    fi
 elif [ -f "$CPP_PLUGIN_SRC/userdelegate.pro" ]; then
     echo "Warning: qmake6 not found; skipping C++ userDelegate plugin installation."
 fi

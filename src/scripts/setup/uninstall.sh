@@ -37,12 +37,13 @@ EOF
 fi
 
 # --- C++ userDelegate plugin removal ---
-CPP_PLUGIN_DEST="/usr/lib/qt6/qml/com/glace/userdelegate"
-if [ -d "$CPP_PLUGIN_DEST" ]; then
-    $SUDO rm -f "$CPP_PLUGIN_DEST/libcom.glace.userdelegate.so"
-    $SUDO rm -f "$CPP_PLUGIN_DEST/qmldir"
-    echo "Removed C++ userDelegate plugin from $CPP_PLUGIN_DEST"
-fi
+for qml_dir in "/usr/lib64/qt6/qml/com/glace/userdelegate" "/usr/lib/qt6/qml/com/glace/userdelegate"; do
+    if [ -d "$qml_dir" ]; then
+        $SUDO rm -f "$qml_dir/libcom.glace.userdelegate.so"
+        $SUDO rm -f "$qml_dir/qmldir"
+        echo "Removed C++ userDelegate plugin from $qml_dir"
+    fi
+done
 
 echo ""
 echo "Uninstalled Glace SDDM."

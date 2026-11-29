@@ -99,6 +99,37 @@ sudo apt install sddm qtdeclarative6-qtquick2-plugin
 
 `qt6-declarative` pulls in `qt6-base` and the QML engine required by the theme, which includes `qmake6` for building the optional C++ `userDelegate` plugin.
 
+### C++ plugin dependencies (optional)
+
+To build and install the C++ `userDelegate` plugin, you need `qmake6` and the Qt Quick module:
+
+<img src="../src/quickshell/assets/icons/extra/arch.svg" width="4%"/>
+
+```bash
+sudo pacman -S qt6-declarative
+```
+<br>
+<img src="../src/quickshell/assets/icons/extra/red-hat-1.svg" width="4%"/>
+
+```bash
+sudo dnf install qt6-qtbase-devel qt6-qtdeclarative-devel
+```
+<br>
+<img src="../src/quickshell/assets/icons/extra/nix.png" width="4%"/>
+
+```bash
+environment.systemPackages = [ pkgs.qt6.qtbase pkgs.qt6.qtdeclarative ];
+sudo nixos-rebuild switch
+```
+<br>
+<img src="../src/quickshell/assets/icons/extra/debian.png" width="4%"/>
+
+```bash
+sudo apt install qt6-base-dev qt6-declarative-dev
+```
+
+If these are missing, the installer will skip the C++ plugin installation with a warning and continue normally.
+
 ---
 
 ## Features
