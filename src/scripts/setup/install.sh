@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Glace SDDM installer (Bash).
-# Copies theme assets and writes SDDM configuration.
-# User-level operations run without sudo; system operations use sudo internally.
+# Installs the SDDM theme, its assets, configuration, and optional C++ plugin.
+# System-level operations use sudo internally.
 
 set -euo pipefail
 
@@ -9,23 +9,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # scripts/setup -> setup -> scripts -> src -> repo root
 ROOT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
-CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 SDDM_THEME_ROOT="${SDDM_THEME_ROOT:-/usr/share/sddm/themes}"
 
-INSTALL_ROOT="$CONFIG_HOME/glace-sddm"
 THEME_DIR="$SDDM_THEME_ROOT/glace-sddm"
-SERVICE_DIR="$CONFIG_HOME/systemd/user"
 SDDM_CONF="/etc/sddm.conf"
 
 echo "Installing Glace SDDM theme..."
 
-# - User-level operations (without sudo) -
-mkdir -p "$INSTALL_ROOT"
-mkdir -p "$SERVICE_DIR"
-
-cp -r "$ROOT_DIR/src/"* "$INSTALL_ROOT/"
-
-# - System-level operations (require sudo) -
+# --- System-level operations (require sudo) ---
 # Detect if we are already root to avoid nested sudo inside sudo.
 if [ "$EUID" -eq 0 ]; then
     SUDO=""
@@ -37,10 +28,17 @@ else
     fi
 fi
 
+# Create theme directory and copy theme files + assets
 $SUDO mkdir -p "$THEME_DIR/sddm"
 $SUDO cp "$ROOT_DIR/src/sddm/Main.qml" "$THEME_DIR/sddm/Main.qml"
 $SUDO cp "$ROOT_DIR/src/metadata.desktop" "$THEME_DIR/metadata.desktop"
 $SUDO cp "$ROOT_DIR/src/theme.conf" "$THEME_DIR/theme.conf"
+
+# Copy theme assets (quickshell, shaders, wallpapers, fonts)
+$SUDO cp -r "$ROOT_DIR/src/quickshell" "$THEME_DIR/quickshell"
+$SUDO cp -r "$ROOT_DIR/src/shaders" "$THEME_DIR/shaders"
+$SUDO cp -r "$ROOT_DIR/src/Wallpapers" "$THEME_DIR/Wallpapers"
+$SUDO cp -r "$ROOT_DIR/src/fonts" "$THEME_DIR/fonts"
 
 # Write /etc/sddm.conf
 $SUDO tee "$SDDM_CONF" > /dev/null <<EOF
@@ -49,7 +47,7 @@ ThemeDir=$SDDM_THEME_ROOT
 Current=glace-sddm
 EOF
 
-# - userDelegate plugin -
+# --- C++ userDelegate plugin ---
 CPP_PLUGIN_SRC="$ROOT_DIR/src/quickshell/components/cpp"
 CPP_PLUGIN_DEST="/usr/lib/qt6/qml/com/glace/userdelegate"
 if [ -f "$CPP_PLUGIN_SRC/userdelegate.pro" ] && command -v qmake6 >/dev/null 2>&1; then
@@ -60,12 +58,6 @@ if [ -f "$CPP_PLUGIN_SRC/userdelegate.pro" ] && command -v qmake6 >/dev/null 2>&
     $SUDO cp "$CPP_PLUGIN_SRC/qmldir" "$CPP_PLUGIN_DEST/"
 elif [ -f "$CPP_PLUGIN_SRC/userdelegate.pro" ]; then
     echo "Warning: qmake6 not found; skipping C++ userDelegate plugin installation."
-fi
-
-# - Post-install -
-POST_INSTALL="$SCRIPT_DIR/post-install.sh"
-if [ -f "$POST_INSTALL" ]; then
-    bash "$POST_INSTALL"
 fi
 
 echo ""

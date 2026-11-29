@@ -59,9 +59,11 @@ cd glace-sddm/src/scripts/setup
 sudo ./uninstall.sh
 ```
 
-The installer copies theme assets to `/.config/glace-sddm/`, installs the SDDM theme to `/usr/share/sddm/themes/glace-sddm/`, and writes `/etc/sddm.conf`.
+The installer copies the SDDM theme and all its assets (quickshell, shaders, wallpapers, fonts) to `/usr/share/sddm/themes/glace-sddm/`, and writes `/etc/sddm.conf`.
 
-Requires: `sudo`, and `systemd` user services.
+Requires: `sudo`.
+
+If you want the optional C++ `userDelegate` plugin built and installed, make sure `qmake6` is available (provided by `qt6-base` / `qt6-base-dev` / `qt6-qtbase-devel` depending on your distro).
 
 > After installation, restart SDDM or log out and back in to apply the theme.
 

@@ -107,23 +107,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Simulate installation in a temporary HOME
+      - name: Simulate installation in a temporary theme root
         run: |
           tmp=$(mktemp -d)
-          HOME="$tmp" \
-          XDG_CONFIG_HOME="$tmp/.config" \
-          XDG_DATA_HOME="$tmp/.local/share" \
           SDDM_THEME_ROOT="$tmp/themes" \
-          GLACE_SHELL_SKIP_SERVICE=1 \
             sudo -E ./src/scripts/setup/install.sh
-          test -f "$tmp/.config/systemd/user/glace-ipc.service" || true
           test -f "$tmp/themes/glace-sddm/metadata.desktop"
           test -f "$tmp/themes/glace-sddm/sddm/Main.qml"
-          HOME="$tmp" \
-          XDG_CONFIG_HOME="$tmp/.config" \
-          XDG_DATA_HOME="$tmp/.local/share" \
+          test -d "$tmp/themes/glace-sddm/quickshell"
+          test -d "$tmp/themes/glace-sddm/shaders"
+          test -d "$tmp/themes/glace-sddm/Wallpapers"
+          test -d "$tmp/themes/glace-sddm/fonts"
+          grep -q "glace-sddm" /etc/sddm.conf
           SDDM_THEME_ROOT="$tmp/themes" \
-          GLACE_SHELL_SKIP_SERVICE=1 \
             sudo -E ./src/scripts/setup/uninstall.sh
-          test ! -d "$tmp/.config/glace-sddm"
           test ! -d "$tmp/themes/glace-sddm"

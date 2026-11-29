@@ -404,7 +404,7 @@ Rectangle {
                 anchors.leftMargin: 26
                 anchors.rightMargin: 12
                 clip: true
-                echoMode: TextInput.Password
+                echoMode: TextInput.Normal
                 color: "#ffffff"
                 font.pixelSize: 19
                 font.family: promptFont.name
