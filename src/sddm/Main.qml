@@ -127,7 +127,6 @@ Rectangle {
     width: Screen.width
     height: Screen.height
     color: "#0000002a"
-    cursorShape: Qt.ArrowCursor
 
     Item {
         id: uiLayer
@@ -167,17 +166,6 @@ Rectangle {
                 } else {
                     console.log("Main.qml: did NOT enter the if (visible or passwordFocus failed)")
                 }
-            }
-        }
-
-        // HoverHandler: show pointing hand over the catch-all click area.
-        // Declared after MouseArea so it is visually on top for cursor purposes,
-        // but does not consume click events.
-        Item {
-            anchors.fill: parent
-            z: 1001
-            HoverHandler {
-                cursorShape: Qt.PointingHandCursor
             }
         }
 
@@ -269,7 +257,6 @@ Rectangle {
             anchors.leftMargin: 32
             anchors.bottomMargin: 32
             z: 10
-            cursorShape: Qt.PointingHandCursor
         }
 
     GlaceComponent.QuickDock {
@@ -278,7 +265,6 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 45
             anchors.bottomMargin: 40
-            cursorShape: Qt.PointingHandCursor
             onSuspendRequested: root.performPowerAction("suspend")
             onRestartRequested: root.performPowerAction("restart")
             onPowerRequested: root.performPowerAction("power")
