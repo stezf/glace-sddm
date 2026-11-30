@@ -1,5 +1,5 @@
 pkgbase = glace-sddm
-	pkgdesc = Glacé SDDM - Modern Neumorphism SDDM theme with Rust IPC backend and Bash setup
+	pkgdesc = Glacé SDDM - Modern Light-Neumorphism SDDM theme with Rust IPC backend and Bash setup
 	pkgver = 0.1.0
 	pkgrel = 1
 	url = https://github.com/stezf/glace-sddm
