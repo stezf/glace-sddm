@@ -9,6 +9,11 @@ Item {
 	property color textColor: "#efefef"
 	property bool busy: false
 
+	/// issued when the user changes the keyboard language.
+	///   consumers (e.g. Main.qml) can use it to apply the layout
+	///     via SDDM/XKB or to persist the chosen preference.
+	signal keyboardLanguageChanged(string language)
+
 	implicitWidth: 54
 	implicitHeight: 30
 
@@ -26,6 +31,7 @@ Item {
 		language = nextLanguage;
 		label = language === "es" ? "ESP" : "ENG";
 		labelFade.restart();
+		keyboardLanguageChanged(nextLanguage);
 	}
 
 	Text {

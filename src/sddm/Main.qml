@@ -12,6 +12,10 @@ Rectangle {
     // first time the login view opens, and does not come back afterwards.
     property bool hintDismissed: false
 
+    /// Idioma de teclado activo, cambiado desde KeyLangBtn (language-switch.qml).
+    /// Se expone para que consumidores (backend, settings, etc.) puedan leerlo.
+    property string currentLanguage: "es"
+
     /// In test mode (without a real SDDM daemon) the OS does not destroy the greeter after
     /// loginSucceeded(), so we avoid getting stuck: only notify success and keep interacting.
     /// In real production the OS transfers the screen to the graphical session and destroys the process.
@@ -257,6 +261,14 @@ Rectangle {
             anchors.leftMargin: 32
             anchors.bottomMargin: 32
             z: 10
+            onKeyboardLanguageChanged: (lang) => {
+                root.currentLanguage = lang
+                console.log("Main.qml: keyboard language switched to", lang)
+                // note: SDDM does not expose native API to change the layout
+                // greeter at runtime. The layout is set via kxkbrc /
+                // xorg.conf of the greeter (src/kxkbrc declares LayoutList=us,es).
+                // when a backend is available, this is where it would be applied.
+            }
         }
 
     GlaceComponent.QuickDock {
