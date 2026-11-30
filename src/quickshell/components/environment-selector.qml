@@ -29,10 +29,11 @@ Rectangle {
     /// Index of the currently selected session (UI). Always ≥ 0.
     property int currentIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
 
-    /// Valid session index to pass to sddm.login(). Returns -1 if there is no
-    /// valid previous session (lastIndex < 0 or without sessionModel), to avoid
-    /// attempting to log in with a nonexistent session index.
-    readonly property int validSessionIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : -1
+    /// Valid session index to pass to sddm.login(). Returns the user-selected
+    /// index from the carousel when available, otherwise falls back to the
+    /// model's lastIndex. Returns -1 if there is no valid session at all,
+    /// to avoid attempting to log in with a nonexistent session index.
+    readonly property int validSessionIndex: (currentIndex >= 0) ? currentIndex : ((typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : -1)
 
     /// Signal emitted when the user selects a different session.
     signal optionSelected()

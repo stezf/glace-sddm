@@ -520,5 +520,10 @@ Rectangle {
         id: envSelector
         anchors.horizontalCenter: parent.horizontalCenter
         y: (loginPrompt.screenHeight - -25 - height) - (loginPrompt.parent ? loginPrompt.parent.y : 0) - loginPrompt.y
+
+        onOptionSelected: {
+            // Ensure the selected index is reflected before any login attempt.
+            console.log("loginPrompt: graphical environment selected, index:", envSelector.currentIndex)
+        }
     }
 }
