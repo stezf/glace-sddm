@@ -1,6 +1,6 @@
 # Maintainer: Esteban David <e306711@gmail.com>
 pkgname=glace-sddm
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Glacé SDDM - Modern Neumorphism SDDM theme with Rust IPC backend and Bash setup"
 arch=('x86_64')
