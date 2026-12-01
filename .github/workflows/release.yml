@@ -141,6 +141,8 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     needs: [build, changelog]
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v5
