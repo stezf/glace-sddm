@@ -4,7 +4,7 @@ Item {
 	id: keyLangBtn
 
 	property string language: "es"
-	property string label: language === "es" ? "ESP" : "ENG"
+	property string label: language === "es" ? "ENG" : "ENG"
 	property int textPixelSize: 20
 	property color textColor: "#efefef"
 	property bool busy: false
@@ -29,7 +29,7 @@ Item {
 
 		var nextLanguage = language === "es" ? "en" : "es";
 		language = nextLanguage;
-		label = language === "es" ? "ESP" : "ENG";
+		label = language === "es" ? "ENG" : "ENG";
 		labelFade.restart();
 		keyboardLanguageChanged(nextLanguage);
 	}

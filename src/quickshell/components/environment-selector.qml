@@ -26,6 +26,9 @@ Rectangle {
     /// Total number of available sessions.
     readonly property int itemCount: hasSessionModel ? (sessionModel.rowCount ? sessionModel.rowCount() : sessionModel.count) : fallbackOptions.length
 
+    /// Highest selectable index (itemCount - 1), guarded to stay >= 0.
+    readonly property int sliderMaxIndex: Math.max(0, itemCount - 1)
+
     /// Index of the currently selected session (UI). Always ≥ 0.
     property int currentIndex: (typeof sessionModel !== "undefined" && sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
 
@@ -120,6 +123,52 @@ Rectangle {
                         environmentSelector.currentIndex = index
                         environmentSelector.optionSelected()
                     }
+                }
+            }
+        }
+    }
+
+    // Invisible slider driven by the mouse wheel to change the environment.
+    // It fills the whole selector so scrolling anywhere over it changes the
+    // session. The default click selector on each session card is untouched.
+    // The slider value only mirrors currentIndex (kept at opacity 0).
+    Slider {
+        id: envWheelSlider
+        width: environmentSelector.width
+        height: environmentSelector.height
+        anchors.fill: parent
+        opacity: 0
+        visible: true
+        enabled: environmentSelector.itemCount > 1
+
+        // Slider value [0, 1] <-> session index [0, sliderMaxIndex].
+        value: environmentSelector.sliderMaxIndex > 0
+            ? environmentSelector.currentIndex / environmentSelector.sliderMaxIndex
+            : 0
+
+        WheelHandler {
+            acceptedModifiers: Qt.NoModifier
+            onWheel: {
+                if (environmentSelector.sliderMaxIndex <= 0)
+                    return
+                // Scroll down/away → next session, scroll up → previous.
+                var step = wheel.angleDelta.y > 0 ? 1 : -1
+                var newIndex = environmentSelector.currentIndex + step
+                newIndex = Math.max(0, Math.min(environmentSelector.sliderMaxIndex, newIndex))
+                if (environmentSelector.currentIndex !== newIndex) {
+                    environmentSelector.currentIndex = newIndex
+                    environmentSelector.optionSelected()
+                }
+                wheel.accepted = true
+            }
+        }
+
+        onValueChanged: {
+            if (environmentSelector.sliderMaxIndex > 0) {
+                var newIndex = Math.round(value * environmentSelector.sliderMaxIndex)
+                if (environmentSelector.currentIndex !== newIndex) {
+                    environmentSelector.currentIndex = newIndex
+                    environmentSelector.optionSelected()
                 }
             }
         }
