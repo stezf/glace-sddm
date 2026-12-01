@@ -24,9 +24,6 @@ src/glace-sddm/
 *.pkg.tar.zst.sign
 src/glace-sddm.install
 
-# PKGBUILD.bak
-PKGBUILD.bak
-
 # Google fonts
 src/fonts/google
 
