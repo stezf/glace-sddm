@@ -46,4 +46,4 @@ for qml_dir in "/usr/lib64/qt6/qml/com/glace/userdelegate" "/usr/lib/qt6/qml/com
 done
 
 echo ""
-echo "Uninstalled Glace SDDM."
+echo "Uninstalled Glace SDDM..."
