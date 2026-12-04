@@ -1,4 +1,4 @@
-<h1 align="center">Glace SDDM</h1>
+<h1 align="center">Glacé SDDM</h1>
 <div align="center">
 
 <div align="center">
@@ -17,7 +17,7 @@
 
 </div>
 
-<h3 align="center">A modern Light-Neumorphism SDDM theme for Glacé Shell</h3>
+<h3 align="center">A modern Light-Neumorphism SDDM theme</h3>
 
 <div align="center">
 
